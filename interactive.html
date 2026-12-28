@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Interactive &mdash; Yusuf O. Tijani</title>
+<meta name="description" content="Interactive mathematics demonstrations by Yusuf Olatunji Tijani: thermal blow-up and counterexamples.">
+<meta name="author" content="Yusuf Olatunji Tijani">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="./assets/style.css">
+<link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+<meta property="og:title" content="Interactive &mdash; Yusuf O. Tijani">
+<meta property="og:description" content="Interactive mathematics demonstrations by Yusuf Olatunji Tijani: thermal blow-up and counterexamples.">
+<meta property="og:type" content="website">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')}catch(e){}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <a class="masthead__name" href="./index.html">Yusuf O.&nbsp;Tijani</a>
+    <div class="masthead__end">
+      <nav class="nav" id="nav" aria-label="Main">
+        <a href="./index.html">Home</a>
+        <a href="./publication.html">Publications</a>
+        <a href="./talks.html">Talks</a>
+        <a href="./Teachings.html">Teaching</a>
+        <a href="./portfolio.html">Portfolio</a>
+        <a href="./interactive.html" class="is-active" aria-current="page">Interactive</a>
+        <a href="./blog-post.html">News</a>
+      </nav>
+      <button type="button" class="icon-btn" id="theme" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor"/></svg></button>
+      <button type="button" class="nav__burger" id="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav"></button>
+    </div>
+  </div>
+</header>
+
+<div class="shell">
+  <aside class="author">
+    <img class="author__avatar" src="./IMG-ME.jpg" alt="Yusuf Olatunji Tijani">
+    <h2 class="author__name">Yusuf O. Tijani</h2>
+    <p class="author__role">Lecturer, Applied Mathematics</p>
+    <p class="author__org">School of Computer Science and Applied Mathematics<br>
+      <a href="https://www.wits.ac.za/" target="_blank" rel="noopener">University of the Witwatersrand</a><br>
+      Johannesburg, South Africa</p>
+    <ul class="author__links">
+      <li><a href="mailto:yusuf.tijani@wits.ac.za"><i class="fa-solid fa-envelope"></i>yusuf.tijani@wits.ac.za</a></li>
+      <li><a href="https://scholar.google.com/citations?hl=en&user=ZD7XicUAAAAJ" target="_blank" rel="noopener"><i class="fa-solid fa-graduation-cap"></i>Google Scholar</a></li>
+      <li><a href="https://orcid.org/0000-0002-9127-7173" target="_blank" rel="noopener"><i class="fa-brands fa-orcid"></i>ORCID</a></li>
+      <li><a href="https://www.researchgate.net/profile/Yusuf-Tijani" target="_blank" rel="noopener"><i class="fa-brands fa-researchgate"></i>ResearchGate</a></li>
+      <li><a href="https://www.linkedin.com/in/yusuf-olatunji-tijani-5489b324" target="_blank" rel="noopener"><i class="fa-brands fa-linkedin-in"></i>LinkedIn</a></li>
+      <li><a href="https://x.com/olodyusuf" target="_blank" rel="noopener"><i class="fa-brands fa-x-twitter"></i>X / Twitter</a></li>
+      <li><a href="https://www.wits.ac.za/people/academic-a-z-listing/t/yusuftijaniwitsacza/" target="_blank" rel="noopener"><i class="fa-solid fa-building-columns"></i>Wits profile</a></li>
+    </ul>
+    <a class="author__cv" href="./Yusuf_CV2025.pdf" download><i class="fa-regular fa-file-lines"></i> Curriculum Vitae</a>
+  </aside>
+
+  <main class="content" id="main">
+    <h1 class="page-title">Interactive mathematics</h1>
+    <p class="page-lede">Small demonstrations drawn from my research and outreach. Everything runs in your browser.</p>
+
+    <section class="section" id="blow-up">
+      <h2 class="section__title">When does a reaction explode?</h2>
+      <p>A slab of reacting material heats itself, and its walls cool it. The Frank-Kamenetskii equation balances the
+        two:</p>
+      <p class="eq"><i>u<sub>t</sub></i> = <i>u<sub>xx</sub></i> + &lambda; e<sup><i>u</i></sup>, &nbsp; <i>u</i>(&plusmn;1, <i>t</i>) = 0, &nbsp; <i>u</i>(<i>x</i>, 0) = 0</p>
+      <p>Here <i>u</i> is the scaled temperature and &lambda; is the strength of the reaction. Move the slider and look
+        for the value at which the slab can no longer cool itself.</p>
+      <div class="demo">
+        <div class="demo__plots">
+          <div><p class="demo__cap">Temperature across the slab</p><canvas id="fk-profile" role="img" aria-label="Temperature profile across the slab"></canvas></div>
+          <div><p class="demo__cap">Maximum temperature over time</p><canvas id="fk-max" role="img" aria-label="Maximum temperature against time"></canvas></div>
+        </div>
+        <div class="demo__ctl">
+          <label for="fk-lam">Reaction strength &lambda; = <b id="fk-val">1.00</b></label>
+          <input id="fk-lam" type="range" min="0.1" max="3" step="0.01" value="1">
+          <button type="button" class="btn" id="fk-replay">Replay</button>
+        </div>
+        <p class="demo__out" id="fk-out" aria-live="polite">This demonstration needs JavaScript.</p>
+      </div>
+      <p>The change happens near &lambda; = 0.878, the classical critical value for a slab. This is a simplified
+        teaching version that uses Strang splitting on a coarse grid. The schemes and their analysis are in
+        <a href="https://arxiv.org/abs/2612.08714" target="_blank" rel="noopener">the paper with Mario Pezzella</a>.</p>
+    </section>
+
+    <section class="section" id="counterexample">
+      <h2 class="section__title">One number is enough</h2>
+      <p>Claim: <i>n</i>&sup2; + <i>n</i> + 41 is prime for every whole number <i>n</i>. Test it one number at a time and
+        decide when you are convinced.</p>
+      <div class="demo">
+        <div class="grid" id="euler-grid"></div>
+        <div class="demo__ctl">
+          <button type="button" class="btn btn--main" id="euler-next">Test the next number</button>
+          <button type="button" class="btn" id="euler-run">Run until it fails</button>
+          <button type="button" class="btn" id="euler-reset">Reset</button>
+        </div>
+        <p class="demo__out" id="euler-out" aria-live="polite">Test n = 0 to begin.</p>
+      </div>
+      <p>More of these are in the slides from the Wits Mathematics Competition 2026.</p>
+      <div class="btnrow"><a class="btn btn--main" href="./Olympiad_Interactive/Olympiad_Counterexamples.html">Open the slides</a><a class="btn" href="https://www.youtube.com/watch?v=wHDi3Pfdobs" target="_blank" rel="noopener"><i class="fa-brands fa-youtube"></i>Watch the talk</a></div>
+    </section>
+
+  </main>
+</div>
+
+<footer class="foot">
+  <div class="foot__inner">
+    <div class="foot__social">
+      <a href="mailto:yusuf.tijani@wits.ac.za" aria-label="Email"><i class="fa-solid fa-envelope"></i></a>
+      <a href="https://scholar.google.com/citations?hl=en&amp;user=ZD7XicUAAAAJ" target="_blank" rel="noopener" aria-label="Google Scholar"><i class="fa-solid fa-graduation-cap"></i></a>
+      <a href="https://orcid.org/0000-0002-9127-7173" target="_blank" rel="noopener" aria-label="ORCID"><i class="fa-brands fa-orcid"></i></a>
+      <a href="https://www.researchgate.net/profile/Yusuf-Tijani" target="_blank" rel="noopener" aria-label="ResearchGate"><i class="fa-brands fa-researchgate"></i></a>
+      <a href="https://www.linkedin.com/in/yusuf-olatunji-tijani-5489b324" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+      <a href="https://x.com/olodyusuf" target="_blank" rel="noopener" aria-label="X"><i class="fa-brands fa-x-twitter"></i></a>
+    </div>
+    <p>School of Computer Science and Applied Mathematics, University of the Witwatersrand, Johannesburg</p>
+    <a class="foot__counter" href="https://info.flagcounter.com/dKtM" target="_blank" rel="noopener">
+      <img src="https://s01.flagcounter.com/count2/dKtM/bg_f7f8f9/txt_565c64/border_e3e6ea/columns_4/maxflags_12/viewers_0/labels_1/pageviews_0/flags_0/percent_0/" alt="Flag counter">
+    </a>
+    <p>&copy; <span id="yr"></span> Yusuf Olatunji Tijani.</p>
+  </div>
+</footer>
+<script src="./assets/site.js"></script>
+<script src="./assets/demos.js"></script>
+</body>
+</html>
