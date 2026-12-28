@@ -1,0 +1,541 @@
+/* ------------------------------------------------------------
+   PHYS1034 Applied Physics: Mathematical Modelling
+   Interactive slides - shared stylesheet
+   ------------------------------------------------------------
+   Colours follow the beamer decks (Preamble.tex):
+     WitsBlue #043672  - structure, headings
+     WitsRed  #9B2242  - \Key emphasis and \Takeaway
+     WitsGold #B18D5B  - accents, interactive markers
+   ------------------------------------------------------------ */
+
+:root{
+  --paper:#fdfdfc;
+  --panel:#f0f3f7;          /* WitsBlue!6, the beamer block body */
+  --panel-2:#e3e9f1;
+  --panel-alert:#f9f1f3;    /* WitsRed!6 */
+  --panel-gold:#f8f4ee;
+  --ink:#111418;
+  --ink-soft:#343b48;
+  --muted:#6b7482;
+  --rule:#d3dae4;
+  --rule-soft:#c0cddc;      /* WitsBlue!25, the takeaway hairline */
+  --blue:#043672;
+  --red:#9B2242;
+  --gold:#B18D5B;
+  --gold-ink:#86673a;       /* gold dark enough for small text */
+  --on-accent:#ffffff;
+  /* plot series */
+  /* plot series, checked for separation under simulated deutan, protan and
+     tritan colour vision (weakest pair ΔE ≈ 19 light, 26 dark) */
+  --s1:#043672; --s2:#9B2242; --s3:#B18D5B; --s4:#2e7d6b; --s5:#9c6bd0;
+  --grid:#e8ecf2;
+  --code-bg:#f6f8fb; --code-ink:#1f2430; --code-comment:#5f7a5f; --code-string:#9B2242; --code-number:#6a3fa0; --code-kw:#043672; --code-fn:#86673a;
+  --serif:'Charis SIL','XCharter','Bitstream Charter',Charter,Georgia,serif;
+  --sans:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --paper:#0b1220; --panel:#121c2e; --panel-2:#1b2740; --panel-alert:#24131b; --panel-gold:#1d1912;
+    --ink:#e8ecf2; --ink-soft:#c3cbd8; --muted:#8c96a8; --rule:#27344b; --rule-soft:#34507a;
+    --blue:#8fb2e6; --red:#ec7f9b; --gold:#d4b07a; --gold-ink:#d4b07a; --on-accent:#0b1220;
+    --s1:#5e77c6; --s2:#eb2860; --s3:#dfa359; --s4:#72dfb8; --s5:#c7afe6;
+    --grid:#172238;
+    --code-bg:#0f1829; --code-ink:#e3e8f0; --code-comment:#8fb08f; --code-string:#f08aa5; --code-number:#c7afe6; --code-kw:#8fb2e6; --code-fn:#dfb577;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --paper:#0b1220; --panel:#121c2e; --panel-2:#1b2740; --panel-alert:#24131b; --panel-gold:#1d1912;
+  --ink:#e8ecf2; --ink-soft:#c3cbd8; --muted:#8c96a8; --rule:#27344b; --rule-soft:#34507a;
+  --blue:#8fb2e6; --red:#ec7f9b; --gold:#d4b07a; --gold-ink:#d4b07a; --on-accent:#0b1220;
+  --s1:#5e77c6; --s2:#eb2860; --s3:#dfa359; --s4:#72dfb8; --s5:#c7afe6;
+  --grid:#172238;
+  --code-bg:#0f1829; --code-ink:#e3e8f0; --code-comment:#8fb08f; --code-string:#f08aa5; --code-number:#c7afe6; --code-kw:#8fb2e6; --code-fn:#dfb577;
+  color-scheme:dark;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;width:100%}
+/* Everything sized in rem follows the screen, so a projector in a large
+   theatre gets proportionally larger type: 16px on a laptop, about 18px at
+   1440x900, about 22px at 1920x1080. */
+html{font-size:clamp(16px,min(1.25vw,2vh),24px)}
+@media (max-width:700px){html{font-size:14px}}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+
+/* ------------------------------------------------------------
+   Deck and slides
+   ------------------------------------------------------------ */
+.deck{position:relative;width:100%;height:100%}
+.slide{
+  position:absolute;inset:0;
+  padding:clamp(1.25rem,4vw,3.5rem) clamp(1rem,6vw,6rem) clamp(3.5rem,6vw,4.5rem);
+  display:flex;flex-direction:column;justify-content:center;
+  opacity:0;visibility:hidden;pointer-events:none;
+  transition:opacity .3s ease-out,visibility 0s linear .3s;
+  overflow-y:auto;overflow-x:hidden;
+}
+.slide.active{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .3s ease-out}
+.slide-inner{max-width:74rem;width:100%;margin:0 auto}
+/* Content slides sit at the top, like the beamer frames ([t]). */
+.slide.top{justify-content:flex-start}
+/* deck.js (fit) scales a slide too tall for the screen, and enlarges the
+   body of one with room to spare. */
+.slide-inner.fitted{transform-origin:top center}
+.slide-body{transform-origin:top left}
+.slide.top .slide-inner{margin-top:clamp(0rem,3vh,2rem)}
+
+/* ------------------------------------------------------------
+   Chrome: the beamer footline - section at left, n / total at right
+   ------------------------------------------------------------ */
+.chrome{
+  position:fixed;left:0;right:0;bottom:0;z-index:100;
+  display:flex;align-items:center;gap:.9rem;
+  padding:.6rem clamp(1rem,3vw,2.5rem);
+  font-family:var(--sans);font-size:.75rem;color:var(--muted);
+  background:linear-gradient(to top,var(--paper) 55%,transparent);
+}
+.chrome .section-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:34%}
+.progress{flex:1;height:2px;background:var(--rule);position:relative;border-radius:1px;min-width:40px}
+.progress-bar{position:absolute;left:0;top:0;bottom:0;background:var(--blue);width:0;transition:width .3s ease-out}
+.counter{font-variant-numeric:tabular-nums;white-space:nowrap}
+.chrome button{
+  background:none;border:1px solid var(--rule);color:var(--muted);
+  font-family:var(--sans);font-size:.7rem;letter-spacing:.05em;
+  padding:.3rem .55rem;border-radius:3px;cursor:pointer;line-height:1.2;
+}
+.chrome button:hover,.chrome button:focus-visible{color:var(--ink);border-color:var(--ink);outline:none}
+.chrome .nav-btn{font-size:.85rem;padding:.2rem .6rem}
+.hint{
+  position:fixed;top:.8rem;right:1rem;z-index:100;
+  font-family:var(--sans);font-size:.68rem;color:var(--muted);
+  letter-spacing:.06em;opacity:.75;
+}
+.hint kbd{font-family:var(--sans);border:1px solid var(--rule);padding:0 4px;border-radius:2px;font-size:.64rem}
+.home-link{
+  position:fixed;top:.8rem;left:1rem;z-index:100;
+  font-family:var(--sans);font-size:.68rem;letter-spacing:.06em;color:var(--muted);text-decoration:none;
+}
+.home-link:hover{color:var(--blue)}
+
+/* Outline overlay (Esc / O) */
+.outline{
+  position:fixed;inset:0;z-index:200;background:var(--paper);
+  overflow-y:auto;padding:clamp(1.5rem,5vw,4rem);
+  display:none;
+}
+.outline.open{display:block}
+.outline h2{font-family:var(--sans);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1.5rem;font-weight:500}
+.outline .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:1.5rem 2.5rem;max-width:1200px}
+.outline .sec{border-top:2px solid var(--blue);padding-top:.6rem}
+.outline .sec-title{font-family:var(--sans);font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;color:var(--blue);font-weight:600;margin-bottom:.4rem}
+.outline button{
+  display:flex;gap:.6rem;width:100%;text-align:left;background:none;border:none;
+  font-family:var(--serif);font-size:1rem;color:var(--ink-soft);padding:.22rem 0;cursor:pointer;
+}
+.outline button .n{font-family:var(--mono);font-size:.72rem;color:var(--muted);min-width:1.8em;padding-top:.2em}
+.outline button:hover{color:var(--red)}
+.outline button.current{color:var(--red);font-weight:700}
+.outline button .demo-dot{color:var(--gold);font-size:.8em;padding-top:.15em}
+
+/* ------------------------------------------------------------
+   Typography
+   ------------------------------------------------------------ */
+h1,h2,h3{font-weight:700;line-height:1.15;color:var(--blue)}
+.eyebrow{
+  font-family:var(--sans);font-size:.88rem;font-weight:500;
+  text-transform:uppercase;letter-spacing:.18em;color:var(--muted);
+  margin-bottom:.6rem;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap;
+}
+/* maths in an eyebrow keeps its case: alpha must not become Lambda */
+.eyebrow mjx-container{text-transform:none;letter-spacing:0;font-size:1.25em}
+.tag-check{
+  font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.14em;
+  color:var(--on-accent);background:var(--blue);border-radius:99px;padding:.14rem .6rem;
+}
+.xlink{font-family:var(--sans);font-size:1rem;color:var(--blue);text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.xlink:hover{border-bottom-color:var(--blue)}
+.tag-demo{
+  font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.14em;
+  color:var(--gold-ink);border:1px solid var(--gold);border-radius:99px;padding:.12rem .55rem;
+}
+.title{font-size:clamp(1.6rem,3.8vw,2.7rem);margin-bottom:clamp(1rem,2.4vh,1.6rem);letter-spacing:-.005em}
+/* A second heading inside a slide, where two source frames share one
+   slide (the second frame's title) */
+.subhead{font-size:clamp(1.25rem,2.4vw,1.75rem);color:var(--blue);font-weight:700;margin:1.2rem 0 .5rem}
+.title-xl{font-size:clamp(2.2rem,5.5vw,4.2rem);letter-spacing:-.01em}
+.prose{font-size:clamp(1.05rem,2.2vw,1.6rem);line-height:1.55;color:var(--ink-soft);max-width:44em}
+.prose + .prose{margin-top:.8em}
+.small{font-size:clamp(1rem,2vw,1.45rem)}
+.note{font-family:var(--sans);font-size:1rem;line-height:1.5;color:var(--muted)}
+.key{color:var(--red);font-weight:700;font-style:italic}
+strong{font-weight:700;color:var(--ink)}
+em{font-style:italic}
+.muted{color:var(--muted)}
+.center{text-align:center}
+.mono{font-family:var(--mono)}
+.sans{font-family:var(--sans)}
+.mt-xs{margin-top:.5rem}.mt-sm{margin-top:1rem}.mt-md{margin-top:1.75rem}.mt-lg{margin-top:2.75rem}
+
+/* \Takeaway: hairline and a bold red statement at the foot */
+.takeaway{
+  margin-top:clamp(1.25rem,3.5vh,2.5rem);padding-top:.7rem;
+  border-top:1px solid var(--rule-soft);
+  color:var(--red);font-weight:700;font-size:clamp(1.05rem,2.2vw,1.55rem);line-height:1.45;
+}
+
+/* Lists */
+.list{list-style:none}
+.list > li{
+  font-size:clamp(1.05rem,2.2vw,1.6rem);line-height:1.45;color:var(--ink-soft);
+  padding:.45rem 0 .45rem 1.6rem;position:relative;
+}
+.list > li::before{
+  content:"";position:absolute;left:.1rem;top:1.05em;width:.55rem;height:.55rem;
+  background:var(--blue);border-radius:1px;transform:translateY(-50%) rotate(45deg) scale(.7);
+}
+.list.numbered{counter-reset:l}
+.list.numbered > li{counter-increment:l;padding-left:2.4rem}
+.list.numbered > li::before{
+  content:counter(l);background:none;transform:none;top:.5rem;
+  width:1.55rem;height:1.55rem;border-radius:50%;border:1.5px solid var(--blue);
+  color:var(--blue);font-family:var(--sans);font-size:.78rem;font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+}
+.list.tight > li{padding-top:.2rem;padding-bottom:.2rem}
+.list > li.no-marker{padding-left:0}
+.list > li.no-marker::before{display:none}
+
+/* Description lists (beamer description, label followed by a colon) */
+.desc{display:grid;grid-template-columns:max-content 1fr;gap:.55rem 1.4rem;align-items:baseline}
+.desc dt{font-weight:700;color:var(--blue);font-size:clamp(1rem,2.1vw,1.5rem)}
+.desc dt::after{content:":"}
+.desc dt.nocolon::after{content:""}
+.desc dd{color:var(--ink-soft);font-size:clamp(1rem,2.1vw,1.5rem);line-height:1.45}
+@media (max-width:640px){.desc{grid-template-columns:1fr;gap:.1rem}.desc dd{margin-bottom:.6rem}}
+
+/* Blocks (beamer block / alertblock / theorem / definition / example) */
+.block{
+  background:var(--panel);border-left:3px solid var(--blue);
+  border-radius:0 6px 6px 0;padding:.85rem 1.2rem 1rem;margin:.9rem 0;
+}
+.block-title{
+  font-family:var(--sans);font-size:.88rem;font-weight:600;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--blue);margin-bottom:.45rem;
+}
+.block-title .nm{text-transform:none;letter-spacing:.02em;font-weight:500;color:var(--ink-soft);font-size:1rem}
+.block .body{font-size:clamp(1rem,2.1vw,1.5rem);line-height:1.5;color:var(--ink)}
+.block.alert{background:var(--panel-alert);border-left-color:var(--red)}
+.block.alert .block-title{color:var(--red)}
+.block.example{background:var(--panel-gold);border-left-color:var(--gold)}
+.block.example .block-title{color:var(--gold-ink)}
+.block.theorem .body,.block.definition .body{font-style:italic}
+.block.theorem .body mjx-container,.block.definition .body mjx-container{font-style:normal}
+
+/* Columns */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.25rem,4vw,3.5rem);align-items:start}
+.cols.c-12{grid-template-columns:1fr 1.25fr}
+.cols.c-21{grid-template-columns:1.25fr 1fr}
+.cols.mid{align-items:center}
+.cols > *,.demo > *{min-width:0}
+@media (max-width:820px){.cols,.cols.c-12,.cols.c-21{grid-template-columns:1fr}}
+
+/* Equations */
+.eq{font-size:clamp(1.1rem,2.5vw,1.8rem);text-align:center;margin:1rem 0;color:var(--ink);overflow-x:auto;overflow-y:hidden}
+.eq.big{font-size:clamp(1.3rem,3.3vw,2.4rem)}
+.eq.huge{font-size:clamp(1.5rem,4vw,2.9rem)}
+.eq.left{text-align:left}
+mjx-container{color:inherit}
+/* Maths never takes the case or tracking of an uppercase label around it:
+   x_i must not become X_I */
+mjx-container,mjx-container *{text-transform:none!important;letter-spacing:0!important}
+mjx-container[display="true"]{margin:.3em 0!important}
+.eq-num{position:relative}
+.eq-tag{font-family:var(--sans);font-size:.75rem;color:var(--muted)}
+
+/* Tables */
+.table{border-collapse:collapse;font-size:clamp(1rem,2.1vw,1.5rem);margin:.5rem auto}
+.table th{
+  font-family:var(--sans);font-size:.8em;font-weight:600;letter-spacing:.05em;text-transform:uppercase;
+  color:var(--blue);text-align:left;padding:.55rem .9rem;border-bottom:1.5px solid var(--blue);
+}
+/* Headers carrying maths keep their case: n must not become N */
+.table th:has(mjx-container),.table th.math{text-transform:none;letter-spacing:0;font-size:.95em}
+.table td{padding:.45rem .9rem;border-bottom:1px solid var(--rule);color:var(--ink-soft)}
+.table tr:last-child td{border-bottom:1.5px solid var(--blue)}
+.table.num td{font-variant-numeric:tabular-nums}
+.table td.r,.table th.r{text-align:right}
+.table td.c,.table th.c{text-align:center}
+.table tr.hl td{background:var(--panel-alert);color:var(--ink)}
+.table tr.hl-blue td{background:var(--panel);color:var(--ink)}
+.table-wrap{overflow-x:auto;max-width:100%}
+
+/* ------------------------------------------------------------
+   Title (cover) slide, after the notes title page
+   ------------------------------------------------------------ */
+.cover{text-align:center}
+.cover .rules{border-top:3px double var(--blue);border-bottom:3px double var(--blue);padding:.8rem 0;margin-bottom:clamp(1.25rem,5vh,3rem)}
+.cover .course{font-variant:small-caps;color:var(--blue);font-size:clamp(1.15rem,2.3vw,1.7rem);letter-spacing:.03em}
+.cover .code{font-variant:small-caps;color:var(--blue);font-size:clamp(.9rem,1.5vw,1.1rem);margin-top:.2rem;letter-spacing:.08em}
+.cover h1{font-size:clamp(2.2rem,6vw,4.4rem);color:var(--ink);letter-spacing:-.01em}
+.cover .deck-no{font-family:var(--sans);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:.8rem}
+.cover .topics{list-style:none;margin:clamp(1rem,3.5vh,2rem) 0;font-size:clamp(1.05rem,2vw,1.45rem);color:var(--ink-soft);line-height:1.6}
+.cover .meta{font-family:var(--sans);font-size:.88rem;color:var(--muted);line-height:1.7}
+.cover .logo{display:inline-block;margin-top:1rem;padding:.5rem .8rem;border-radius:6px;background:#fff}
+.cover .logo img{height:clamp(44px,7vh,64px);display:block}
+
+/* Section divider (AtBeginSection) */
+.section-slide{text-align:center;align-items:center}
+.section-slide .part{font-family:var(--sans);font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:1rem}
+.section-slide h2{font-size:clamp(2rem,5vw,3.6rem)}
+.section-slide .rule-hz{width:64px;height:2px;background:var(--red);margin:1.5rem auto}
+.section-slide .subs{list-style:none;font-family:var(--sans);font-size:1.05rem;color:var(--muted);letter-spacing:.04em;line-height:1.9}
+
+/* Roadmap on section dividers (built by deck.js): every section of the
+   deck, the current one highlighted with its subsections beneath. */
+.roadmap{list-style:none;display:inline-block;text-align:left;margin-top:.5rem;counter-reset:rm}
+.roadmap > li{counter-increment:rm;font-size:clamp(1.1rem,2.2vw,1.6rem);color:var(--muted);padding:.35rem 0 .35rem 2.6rem;position:relative}
+.roadmap > li::before{content:counter(rm);position:absolute;left:0;top:.45rem;width:1.7rem;height:1.7rem;border-radius:50%;
+  border:1.5px solid var(--rule);display:flex;align-items:center;justify-content:center;font-family:var(--sans);font-size:.85rem}
+.roadmap > li.now{color:var(--blue);font-weight:700}
+.roadmap > li.now::before{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+.roadmap > li.done{color:var(--ink-soft)}
+.roadmap .subs{font-weight:400;margin-top:.35rem;text-align:left}
+
+/* Summary */
+.summary-cols{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.5rem,4vw,3.5rem);margin-top:.5rem}
+@media (max-width:760px){.summary-cols{grid-template-columns:1fr}}
+.summary-cols h3{font-family:var(--sans);font-size:.9rem;letter-spacing:.2em;text-transform:uppercase;margin-bottom:.6rem}
+
+/* ------------------------------------------------------------
+   Interactive demonstrations
+   ------------------------------------------------------------ */
+.demo{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:clamp(1rem,3vw,2.5rem);align-items:start}
+.demo.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:860px){.demo,.demo.even{grid-template-columns:1fr}}
+.canvas-wrap{
+  position:relative;border:1px solid var(--rule);background:var(--panel);
+  border-radius:6px;overflow:hidden;width:100%;
+}
+.canvas-wrap canvas{display:block;width:100%;height:100%;touch-action:none}
+.canvas-wrap.r-16x10{aspect-ratio:16/10}
+.canvas-wrap.r-16x9{aspect-ratio:16/9}
+.canvas-wrap.r-4x3{aspect-ratio:4/3}
+.canvas-wrap.r-1x1{aspect-ratio:1/1}
+.canvas-wrap.r-2x1{aspect-ratio:2/1}
+.canvas-wrap .overlay{
+  position:absolute;top:.6rem;right:.7rem;padding:.35rem .6rem;border-radius:4px;
+  background:color-mix(in srgb,var(--paper) 82%,transparent);
+  font-family:var(--mono);font-size:.95rem;color:var(--ink);pointer-events:none;line-height:1.5;
+}
+.canvas-wrap .overlay.left{right:auto;left:.7rem}
+.drag-hint{cursor:grab}
+.drag-hint:active{cursor:grabbing}
+
+.controls{display:flex;flex-direction:column;gap:.95rem}
+.control{display:flex;flex-direction:column;gap:.35rem;font-family:var(--sans)}
+.control-header{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;font-size:1.05rem}
+.control-name{color:var(--ink-soft)}
+.control-name i{font-family:var(--serif);font-size:1.08em}
+.control-value{color:var(--red);font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:500;white-space:nowrap}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:4px;margin:.45rem 0;
+  background:var(--rule);outline:none;border-radius:2px;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;appearance:none;width:22px;height:22px;border-radius:50%;
+  background:var(--blue);border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--blue);cursor:pointer;
+}
+input[type=range]::-moz-range-thumb{
+  width:14px;height:14px;border-radius:50%;background:var(--blue);
+  border:3px solid var(--paper);box-shadow:0 0 0 1.5px var(--blue);cursor:pointer;
+}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--gold)}
+.control select{
+  font-family:var(--sans);font-size:1.05rem;padding:.35rem .5rem;border-radius:4px;
+  border:1px solid var(--rule);background:var(--paper);color:var(--ink);
+}
+
+.chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{
+  font-family:var(--sans);font-size:1rem;background:none;border:1px solid var(--rule);
+  color:var(--ink-soft);padding:.32rem .7rem;border-radius:99px;cursor:pointer;transition:all .12s;
+}
+.chip:hover{border-color:var(--blue);color:var(--blue)}
+.chip.active{background:var(--blue);border-color:var(--blue);color:var(--on-accent)}
+.chip:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.btn{
+  font-family:var(--sans);font-size:1rem;background:var(--blue);color:var(--on-accent);
+  border:1px solid var(--blue);padding:.42rem .9rem;border-radius:4px;cursor:pointer;
+}
+.btn.ghost{background:none;color:var(--blue)}
+.btn:hover{filter:brightness(1.1)}
+.btn:disabled{opacity:.45;cursor:default;filter:none}
+.btn-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+
+.readout{
+  border:1px solid var(--rule);background:var(--panel);border-radius:6px;
+  padding:.6rem .95rem;font-family:var(--sans);font-size:1.05rem;
+}
+.readout .row{display:flex;justify-content:space-between;align-items:baseline;gap:1rem;padding:.32rem 0;border-bottom:1px dashed var(--rule)}
+.readout .row:last-child{border-bottom:none}
+.readout .label{color:var(--muted)}
+.readout .label i{font-family:var(--serif);font-size:1.08em;color:var(--ink-soft)}
+.readout .value{font-family:var(--mono);color:var(--red);font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:500;text-align:right;white-space:nowrap}
+.verdict{
+  font-family:var(--sans);font-weight:600;font-size:1.1rem;padding:.55rem .8rem;border-radius:5px;
+  background:var(--panel);border-left:3px solid var(--blue);color:var(--blue);
+}
+.verdict.bad{background:var(--panel-alert);border-left-color:var(--red);color:var(--red)}
+.verdict.gold{background:var(--panel-gold);border-left-color:var(--gold);color:var(--gold-ink)}
+
+.legend{display:flex;flex-wrap:wrap;gap:.35rem 1rem;font-family:var(--sans);font-size:1rem;color:var(--ink-soft);margin-top:.5rem}
+.legend span{display:inline-flex;align-items:center;gap:.35rem}
+.legend .sw{width:14px;height:3px;border-radius:2px;display:inline-block}
+.legend .sw.dot{width:9px;height:9px;border-radius:50%}
+
+/* ------------------------------------------------------------
+   Engineering examples: a worked problem in stages
+   ------------------------------------------------------------ */
+.tag-eng{
+  font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.14em;
+  color:#fff;background:#2e7d6b;border-radius:99px;padding:.14rem .6rem;
+}
+/* a question for the room, answered on the next slide or step */
+.block.discuss{background:var(--panel-gold);border-left-color:var(--gold)}
+.block.discuss .block-title{color:var(--gold-ink)}
+.block.discuss .block-title::before{content:"\25C6  "}
+/* notable features: numbered, each a short claim with its reason */
+.notable > li strong{color:var(--blue)}
+
+/* ------------------------------------------------------------
+   MATLAB example slides (generated by tools/build_matlab_slides.py)
+   ------------------------------------------------------------ */
+.tag-matlab{
+  font-family:var(--sans);font-size:.72rem;font-weight:600;letter-spacing:.14em;
+  color:#fff;background:#c3561c;border-radius:99px;padding:.14rem .6rem;
+}
+.m-lead{margin-bottom:.9rem;max-width:none}
+.m-codes{display:grid;gap:clamp(.8rem,2vw,1.6rem);align-items:start}
+.m-cols-2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+@media (max-width:860px){.m-cols-2{grid-template-columns:1fr}}
+.m-code{
+  margin:0;padding:.9rem 1.1rem;border-radius:8px;overflow-x:auto;
+  background:var(--code-bg);color:var(--code-ink);border:1px solid var(--rule);
+  font-family:var(--mono);font-size:clamp(.85rem,1.22vw,1.3rem);line-height:1.34;tab-size:4;white-space:pre;
+}
+.m-code .m-comment{color:var(--code-comment);font-style:italic}
+.m-code .m-string{color:var(--code-string)}
+.m-code .m-number{color:var(--code-number)}
+.m-code .m-kw{color:var(--code-kw);font-weight:600}
+.m-code .m-fn{color:var(--code-fn)}
+.m-results{display:grid;gap:clamp(1rem,2.5vw,2rem);align-items:start}
+.m-both{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}
+.m-fig-only{grid-template-columns:minmax(0,1fr);max-width:62rem;margin:0 auto;width:100%}
+.m-out-only{grid-template-columns:minmax(0,1fr);max-width:40rem;margin:0 auto;width:100%}
+.m-out-only .m-out pre{font-size:clamp(1rem,1.6vw,1.5rem)}
+@media (max-width:860px){.m-both{grid-template-columns:1fr}}
+.m-fig{margin:0;background:#fff;border:1px solid var(--rule);border-radius:8px;padding:.3rem}
+.m-fig img{display:block;width:100%;height:auto}
+/* the figure gives way on short screens, so the slide never scrolls */
+.m-fig img{max-height:58vh;width:auto;max-width:100%;margin:0 auto}
+.m-out{border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.m-out-label{font-family:var(--sans);font-size:.85rem;font-weight:600;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--muted);background:var(--panel);padding:.3rem .8rem;border-bottom:1px solid var(--rule)}
+.m-out pre{margin:0;padding:.6rem .8rem;font-family:var(--mono);font-size:clamp(.85rem,1.2vw,1.2rem);line-height:1.45;
+  color:var(--ink);background:var(--paper);overflow-x:auto;white-space:pre}
+code{font-family:var(--mono);font-size:.9em}
+.eyebrow .xlink,.eyebrow code{text-transform:none;letter-spacing:.02em}
+
+/* Reset button, at the right-hand end of a demonstration's eyebrow */
+.reset-btn{margin-left:auto;font-family:var(--sans);font-size:.85rem;letter-spacing:.04em;text-transform:none;
+  background:none;border:1px solid var(--rule);color:var(--muted);border-radius:99px;padding:.2rem .7rem;cursor:pointer}
+.reset-btn:hover,.reset-btn:focus-visible{color:var(--blue);border-color:var(--blue);outline:none}
+.canvas-wrap canvas:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+
+/* Predict first: a question over a demonstration, lifted by the forward
+   key or a click (deck.js) */
+.predict{position:absolute;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:1rem;
+  background:color-mix(in srgb,var(--paper) 93%,transparent);backdrop-filter:blur(4px);cursor:pointer}
+.predict.done{display:none}
+.predict-card{max-width:30rem;border-left:4px solid var(--gold);background:var(--panel-gold);border-radius:0 8px 8px 0;padding:1rem 1.3rem}
+.predict-label{font-family:var(--sans);font-size:.85rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--gold-ink);margin-bottom:.4rem}
+.predict-card p{font-size:clamp(1.1rem,2.1vw,1.55rem);line-height:1.4;color:var(--ink)}
+.predict-hint{font-family:var(--sans);font-size:.9rem;color:var(--muted);margin-top:.6rem}
+.has-predict{position:relative}
+
+/* Quick check: a question from the course notes, answer revealed by step */
+.quick-check .answer{border-left:4px solid var(--blue);background:var(--panel);border-radius:0 8px 8px 0;padding:.8rem 1.2rem;margin-top:1rem}
+.quick-check .answer-label{font-family:var(--sans);font-size:.85rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--blue);margin-bottom:.3rem}
+
+/* Step-through derivations */
+.steps > *{transition:opacity .25s}
+.steps > .hidden-step{opacity:.08}
+/* a quick check's answer stays fully hidden until revealed: a ghost would give it away */
+.quick-check .steps > .hidden-step{opacity:0}
+
+/* Reduced motion */
+@media (prefers-reduced-motion:reduce){
+  .slide,.progress-bar,.steps > *{transition:none}
+}
+@media (max-width:640px){
+  .hint{display:none}
+  .chrome .section-name{display:none}
+}
+
+/* Print: one slide per page */
+/* ------------------------------------------------------------
+   Pen (deck.js, "Pen"): writing layer, blank board and toolbar
+   ------------------------------------------------------------ */
+.ink-layer{position:fixed;inset:0;z-index:95;pointer-events:none}
+body.ink-on .ink-live{pointer-events:auto;touch-action:none;cursor:crosshair}
+body.ink-erase .ink-live{cursor:cell}
+.ink-board{
+  position:fixed;inset:0;z-index:94;display:none;
+  background-color:var(--paper);
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:2.5rem 2.5rem;
+}
+.ink-board.open{display:block}
+.ink-board-label{
+  position:absolute;top:2.6rem;left:1rem;
+  font-family:var(--sans);font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);
+}
+.ink-bar{
+  position:fixed;top:.45rem;left:50%;transform:translateX(-50%);z-index:101;
+  display:none;align-items:center;gap:.3rem;
+  padding:.3rem .45rem;border:1px solid var(--rule);border-radius:6px;
+  background:var(--paper);box-shadow:0 2px 10px rgba(0,0,0,.12);
+  font-family:var(--sans);
+}
+body.ink-on .ink-bar{display:flex}
+body.ink-on .hint{display:none}
+.ink-bar button{
+  background:none;border:1px solid transparent;color:var(--ink-soft);
+  font-family:var(--sans);font-size:.7rem;letter-spacing:.04em;
+  padding:.28rem .5rem;border-radius:4px;cursor:pointer;line-height:1.2;white-space:nowrap;
+}
+.ink-bar button:hover,.ink-bar button:focus-visible{border-color:var(--rule);outline:none}
+.ink-bar button.active{border-color:var(--ink);color:var(--ink);background:var(--panel)}
+.ink-bar .ink-swatch{padding:.22rem;display:flex}
+.ink-bar .ink-swatch span{display:block;width:1rem;height:1rem;border-radius:50%}
+.ink-bar .ink-done{background:var(--blue);color:var(--on-accent);border-color:var(--blue)}
+.ink-bar .ink-done:hover{filter:brightness(1.1);border-color:var(--blue)}
+.ink-sep{width:1px;align-self:stretch;background:var(--rule);margin:0 .15rem}
+.chrome button.active{background:var(--red);border-color:var(--red);color:var(--on-accent)}
+
+@media print{
+  body{overflow:visible;height:auto}
+  .chrome,.hint,.home-link,.outline,.ink-layer,.ink-board,.ink-bar{display:none!important}
+  .deck{height:auto}
+  .slide{position:relative;opacity:1;visibility:visible;page-break-after:always;min-height:100vh;overflow:visible}
+}

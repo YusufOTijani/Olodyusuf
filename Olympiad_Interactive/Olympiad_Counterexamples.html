@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Power of Counterexamples: One Number Is Enough</title>
+<meta name="description" content="One Number Is Enough: the power of counterexamples. An interactive talk for Olympiad mathematics students.">
+<link rel="stylesheet" href="assets/fonts/fonts.css">
+<link rel="stylesheet" href="assets/deck.css">
+<style>
+/* ---------- this deck only ---------- */
+.cols > *,.demo > *{min-width:0}
+.has-predict > .predict{overflow:hidden}
+
+/* three cards in a row */
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.8rem,2vw,1.6rem)}
+.cards.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:820px){.cards,.cards.two{grid-template-columns:1fr}}
+.cards .block{margin:0;height:100%}
+
+/* big statement / big number */
+.statement{font-family:var(--serif);font-size:clamp(1.3rem,2.9vw,2.1rem);line-height:1.35;color:var(--ink);text-align:center;margin:clamp(1rem,3vh,2rem) auto 0;max-width:40em}
+.bignum{font-family:var(--serif);font-size:clamp(2.2rem,5.5vw,4rem);font-weight:700;color:var(--red);line-height:1.1;letter-spacing:-.01em}
+.bigeq{font-family:var(--serif);font-size:clamp(1.6rem,4.4vw,3.2rem);font-weight:700;color:var(--red);text-align:center;margin:.6rem 0 1rem;letter-spacing:.01em;font-variant-numeric:tabular-nums}
+.bigeq sup{font-size:.6em}
+
+/* lesson line at the foot of a slide */
+.lesson{margin-top:clamp(.9rem,2.5vh,1.6rem);padding-top:.6rem;border-top:1px solid var(--rule-soft);font-family:var(--sans);font-size:clamp(.95rem,1.7vw,1.2rem);color:var(--blue);line-height:1.45}
+.lesson b{color:var(--red)}
+
+/* warm-up: a row of small circles */
+.circles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem;margin:.6rem 0}
+.circles figure{text-align:center}
+.circles svg{width:100%;height:auto;display:block}
+.circles figcaption{font-family:var(--sans);font-size:1rem;color:var(--ink-soft);margin-top:.2rem}
+.circles figcaption b{color:var(--red);font-size:1.25em}
+.seq{font-family:var(--serif);font-size:clamp(1.6rem,4vw,3rem);text-align:center;margin:.6rem 0 0;color:var(--ink);letter-spacing:.04em}
+.seq .q{color:var(--red);font-style:italic}
+.answer-31{font-family:var(--serif);font-size:clamp(3rem,9vw,6.5rem);font-weight:700;color:var(--red);line-height:1;text-align:center}
+.big-circle svg{width:100%;max-width:22rem;height:auto;display:block;margin:0 auto}
+
+/* portrait */
+.portrait{width:100%;max-width:17rem;border-radius:6px;display:block;margin:0 auto;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.caption{font-family:var(--sans);font-size:.9rem;color:var(--muted);text-align:center;margin-top:.4rem}
+
+/* term table for the 1966 search and other readouts */
+.found{font-family:var(--mono);font-size:clamp(1rem,2vw,1.4rem);color:var(--red);min-height:2.2em;margin-top:.5rem;font-variant-numeric:tabular-nums}
+.found .none{color:var(--muted);font-family:var(--sans)}
+.progress-line{height:6px;background:var(--rule);border-radius:3px;overflow:hidden;margin-top:.4rem}
+.progress-line > div{height:100%;width:0;background:var(--blue);transition:width .1s}
+
+/* candidate chips for 641 */
+.cands{display:flex;flex-wrap:wrap;gap:.45rem;margin:.6rem 0}
+.cand{font-family:var(--mono);font-size:1.05rem;padding:.3rem .65rem;border:1.5px solid var(--rule);border-radius:6px;color:var(--muted);background:var(--paper);min-width:4.4em;text-align:center;transition:all .2s}
+.cand.now{border-color:var(--blue);color:var(--blue);font-weight:700}
+.cand.no{text-decoration:line-through;opacity:.55}
+.cand.skip{border-style:dashed;opacity:.6}
+.cand.hit{background:var(--red);border-color:var(--red);color:var(--on-accent);font-weight:700}
+.cand-log{font-family:var(--sans);font-size:1.05rem;line-height:1.55;color:var(--ink-soft);min-height:4.6em}
+.cand-log b{color:var(--red)}
+
+/* Graeco-Latin square */
+.gl{display:grid;gap:4px;margin:.4rem auto;width:min(100%,22rem);aspect-ratio:1}
+.gl div{display:flex;align-items:center;justify-content:center;border-radius:5px;font-family:var(--sans);font-weight:700;color:#fff;font-size:clamp(1rem,2.4vw,1.7rem);text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.gl div.q{background:var(--panel-2);color:var(--muted);text-shadow:none}
+.gl-note{font-family:var(--sans);font-size:1.05rem;color:var(--ink-soft);text-align:center;min-height:3em;margin-top:.4rem}
+.gl-note b{color:var(--red)}
+
+/* survival bars */
+.bars{display:grid;grid-template-columns:max-content 1fr max-content;gap:.5rem 1rem;align-items:center;font-family:var(--sans);font-size:clamp(.95rem,1.9vw,1.3rem)}
+.bars .nm{color:var(--ink-soft);text-align:right;white-space:nowrap}
+.bars .bar{height:1.25em;border-radius:4px;background:var(--blue);transform-origin:left;animation:grow .9s ease-out both}
+.bars .bar.top{background:var(--red)}
+.bars .yrs{font-family:var(--mono);color:var(--red);white-space:nowrap}
+@keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+/* timer */
+.timer{font-family:var(--mono);font-size:clamp(2.4rem,7vw,5rem);color:var(--red);text-align:center;line-height:1;font-variant-numeric:tabular-nums;margin:.4rem 0}
+.timer.done{animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:.25}}
+
+/* prime strip for the reveal */
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(3.3rem,1fr));gap:.3rem;margin-top:.4rem}
+.strip div{font-family:var(--mono);font-size:.9rem;text-align:center;padding:.3rem .1rem;border-radius:4px;background:var(--panel);color:var(--ink-soft)}
+.strip div.comp{background:var(--red);color:var(--on-accent);font-weight:700}
+.strip div.now{outline:2px solid var(--gold)}
+
+.kv{font-family:var(--sans);font-size:1.05rem;color:var(--ink-soft);line-height:1.6}
+.kv b{color:var(--red);font-family:var(--mono);font-weight:500}
+
+.note-small{font-family:var(--sans);font-size:.95rem;color:var(--muted);margin-top:.4rem}
+.paper-fig{display:block;width:100%;max-width:32rem;height:auto;margin:.9rem 0 0 auto;border:1px solid var(--rule);border-radius:4px;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);background:#fff}
+.cover .cover-portrait{width:clamp(5.5rem,13vh,8.5rem);aspect-ratio:1;border-radius:50%;overflow:hidden;margin:0 auto clamp(.8rem,2.5vh,1.6rem);
+  box-shadow:0 0 0 3px var(--paper),0 0 0 5px var(--blue),0 10px 24px -10px rgba(0,0,0,.45)}
+.cover .cover-portrait img{width:100%;height:100%;object-fit:cover;object-position:50% 18%;display:block;filter:sepia(.25) contrast(1.05)}
+.cube-fig{display:block;width:100%;max-width:20rem;height:auto;margin:.6rem auto 0;border-radius:6px;box-shadow:0 6px 18px -8px rgba(0,0,0,.4)}
+.block.trap{position:relative;padding-top:1rem}
+.trap-face{width:4.4rem;height:4.4rem;border-radius:50%;object-fit:cover;object-position:50% 20%;display:block;margin:0 0 .6rem;box-shadow:0 0 0 2px var(--paper),0 0 0 3.5px var(--red);filter:sepia(.25) contrast(1.05)}
+.trap-face.mono{display:flex;align-items:center;justify-content:center;background:var(--panel-2);color:var(--red);font-family:var(--serif);font-weight:700;font-size:2rem;filter:none}
+.portrait-inline{float:right;width:9rem;height:auto;margin:0 0 .4rem .8rem;border-radius:6px;box-shadow:0 4px 14px -6px rgba(0,0,0,.45)}
+.story{margin-top:clamp(.9rem,2.5vh,1.6rem);padding:.7rem 1rem;border-left:3px solid var(--gold,#B18D5B);background:var(--panel);font-family:var(--serif);font-size:clamp(1rem,1.75vw,1.2rem);line-height:1.5;color:var(--ink)}
+.story b{color:var(--red);font-family:var(--sans);font-size:.85em;letter-spacing:.04em;text-transform:uppercase}
+.chips .chip.wrong{border-color:var(--red);color:var(--red)}
+.chips .chip.wrong.active{background:var(--red);color:var(--on-accent)}
+.paper-fig.full{max-width:none;margin:0}
+.steps.in-card{margin-top:.5rem;padding-top:.5rem;border-top:1px solid var(--rule-soft)}
+.steps.in-card:has(> .hidden-step){border-top-color:transparent;margin-top:0;padding-top:0}
+.one-by-one .steps > .hidden-step.collapse{display:none}
+.sub{font-family:var(--mono);font-size:clamp(1rem,2vw,1.4rem);width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.sub td{padding:.22rem .5rem;white-space:nowrap}
+.sub tr.pending{visibility:hidden}
+.sub td.bad{color:var(--red);font-weight:700}
+.oddgrid{display:grid;grid-template-columns:repeat(20,1fr);gap:3px;margin-top:.5rem}
+.oddgrid div{font-family:var(--mono);font-size:.72rem;text-align:center;padding:.2rem 0;border-radius:3px;background:var(--panel);color:var(--muted)}
+.oddgrid div.fail{background:var(--red);color:var(--on-accent);font-weight:700}
+.ptable{width:100%;border-collapse:collapse;font-family:var(--sans);font-size:clamp(1rem,2vw,1.35rem)}
+.ptable th{font-size:.8em;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;padding:.3rem .7rem;border-bottom:2px solid var(--rule)}
+.ptable td{text-align:right;padding:.35rem .7rem;border-bottom:1px solid var(--rule-soft);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.ptable th:first-child,.ptable td:first-child{text-align:left}
+.ptable td.hit{color:var(--red);font-weight:700}
+.ptable tr.late{transition:opacity .5s}
+section:has(.brk.hidden-step) .ptable tr.late{opacity:0}
+.cover .author{font-family:var(--serif);font-size:clamp(1.2rem,2.4vw,1.7rem);color:var(--ink);margin-top:clamp(1rem,3vh,2rem)}
+/* cover: the swans */
+.cover .swans{display:block;width:min(100%,54rem);height:auto;margin:clamp(.8rem,3vh,2rem) auto clamp(.6rem,2vh,1.4rem);overflow:visible}
+.swans .sw,.swan-fig .sw{--sw-body:#fff;--sw-line:#2a2f38;--sw-wing:#2a2f38;--sw-beak:#d9822b;--sw-eye:#2a2f38}
+.swans .sw.black,.swan-fig .sw.black{--sw-body:#16181d;--sw-line:#16181d;--sw-wing:#7d8594;--sw-beak:#d23a3a;--sw-eye:#f3f3f3}
+:root[data-theme="dark"] .swans .sw.black,:root[data-theme="dark"] .swan-fig .sw.black{--sw-line:#8c96a8}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .swans .sw.black,:root:not([data-theme="light"]) .swan-fig .sw.black{--sw-line:#8c96a8}}
+.swans .reflect,.swan-fig .reflect{opacity:.12}
+.swans .water,.swan-fig .water{stroke:var(--blue);stroke-width:1.2;opacity:.55}
+.swans .ripple,.swan-fig .ripple{stroke:var(--blue);stroke-width:1;stroke-linecap:round;opacity:.3;fill:none}
+.swan-fig{width:100%;max-width:24rem;height:auto;display:block;margin:0 auto;overflow:visible}
+.swans .bs-rings ellipse{fill:none;stroke:var(--blue);stroke-width:1;opacity:0;transform-box:fill-box;transform-origin:center}
+.slide.active .bs-glide{animation:cx-glide 2.8s cubic-bezier(.2,.7,.25,1) .5s both}
+.slide.active .bs-rings ellipse{animation:cx-ring 2.2s ease-out 3.1s both}
+.slide.active .bs-rings ellipse + ellipse{animation-delay:3.7s}
+@keyframes cx-glide{from{transform:translateX(150px);opacity:0}35%{opacity:1}to{transform:none;opacity:1}}
+@keyframes cx-ring{from{opacity:.7;transform:scale(.35)}to{opacity:0;transform:scale(1.6)}}
+
+/* one card at a time, nothing showing ahead of time */
+.one-by-one .steps > *{transition:opacity .45s ease,transform .45s ease}
+.one-by-one .steps > .hidden-step{opacity:0;transform:translateY(.7rem)}
+
+/* closing slide: a typewriter */
+.thanks{align-items:center}
+.tw{width:min(100%,50rem);margin:0 auto;position:relative}
+.tw-platen{display:flex;align-items:center;position:relative;z-index:2;margin:0 -1.2rem}
+.tw-roller{flex:1;height:2.3rem;border-radius:1.15rem;background:linear-gradient(#4a505a,#1b1e24 48%,#0f1115 62%,#2d3139);box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.tw-knob{width:2.9rem;height:2.9rem;border-radius:50%;background:radial-gradient(circle at 35% 30%,#6a717d,#1b1e24 70%);box-shadow:0 3px 8px rgba(0,0,0,.3);flex:none}
+.tw-knob:first-child{margin-right:-.5rem}.tw-knob:last-child{margin-left:-.5rem}
+.tw-paper{position:relative;z-index:1;margin:-1.1rem 1.2rem 0;padding:clamp(2.2rem,6vh,3.4rem) clamp(1.4rem,4vw,3.2rem) clamp(1.4rem,4vh,2.2rem);
+  background:#fcfbf8;color:#1d2026;border:1px solid #e3e0d8;box-shadow:0 18px 40px -18px rgba(0,0,0,.35)}
+.tw-line{font-family:var(--mono);margin:0;line-height:1.45}
+.tw-big{font-size:clamp(1.35rem,3.1vw,2.35rem);font-weight:500;letter-spacing:-.01em}
+.tw-conj{font-size:clamp(1rem,1.9vw,1.4rem);margin-top:clamp(1.4rem,4vh,2.4rem);color:#2b2f37}
+.tw-small{font-size:clamp(.95rem,1.6vw,1.2rem);color:#2b2f37;margin-top:clamp(.8rem,2.5vh,1.4rem)}
+.tw-w{white-space:nowrap}
+.tw.typing .tw-c{visibility:hidden}
+.tw.typing .tw-c.on{visibility:visible}
+.tw-c{position:relative}
+.tw-caret{position:relative;display:inline-block;width:0;height:1em}
+.tw-caret::after{content:"";position:absolute;left:.05em;top:.08em;width:.55em;height:1.05em;background:#9B2242;opacity:.75;animation:tw-blink 1s step-end infinite}
+@keyframes tw-blink{50%{opacity:0}}
+.tw-stamp{display:block;width:max-content;margin:clamp(.8rem,2.5vh,1.4rem) clamp(0rem,3vw,2.5rem) 0 auto;transform:rotate(-7deg);
+  font-family:var(--sans);font-weight:600;font-size:clamp(1.6rem,3.8vw,2.8rem);letter-spacing:.06em;text-transform:uppercase;color:#b3203a;
+  border:.16em double #b3203a;border-radius:.18em;padding:.08em .45em;filter:url(#tw-worn);mix-blend-mode:multiply}
+.tw.typing .tw-stamp{opacity:0}
+.tw.stamped .tw-stamp{animation:tw-stamp .28s cubic-bezier(.3,1.4,.5,1) both}
+.tw.stamped .tw-paper{animation:tw-thud .32s ease-out .2s}
+@keyframes tw-stamp{from{opacity:0;transform:rotate(-14deg) scale(1.9)}to{opacity:.92;transform:rotate(-7deg) scale(1)}}
+@keyframes tw-thud{30%{transform:translateY(3px)}to{transform:none}}
+.tw-sign{font-family:var(--sans);font-size:.92rem;color:#6b7280;margin:clamp(1.4rem,4vh,2.4rem) 0 0;transition:opacity .8s}
+.tw.typing .tw-sign{opacity:0}
+.tw.typing.signed .tw-sign{opacity:1}
+.tw.typing .tw-paper{clip-path:inset(0 0 100% 0)}
+.tw.typing.fed .tw-paper{clip-path:inset(0 0 0 0);transition:clip-path 1s cubic-bezier(.3,.6,.3,1)}
+@media (prefers-reduced-motion: reduce){
+  .slide.active .bs-glide,.slide.active .bs-rings ellipse{animation:none}
+}
+@media print{.tw.typing .tw-c,.tw.typing .tw-stamp,.tw.typing .tw-sign{visibility:visible;opacity:1}.tw.typing .tw-paper{clip-path:none}.tw-caret{display:none}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- =============================================================
+     TITLE
+     ============================================================= -->
+<section class="slide cover" data-title="The Power of Counterexamples: One Number Is Enough" data-section="Opening">
+  <div class="slide-inner">
+    <div class="cover-portrait"><img src="figures/Euler1.jpg" alt="Leonhard Euler"></div>
+    <h1>The Power of Counterexamples:<br>One Number Is Enough</h1>
+    <svg class="swans" viewBox="20 45 930 105" role="img" aria-label="A row of white swans on the water, and one black swan swimming the other way"><defs><symbol id="cx-swan" viewBox="0 0 100 80" overflow="visible"><path style="fill:var(--sw-body);stroke:var(--sw-line);stroke-width:1.3;stroke-linejoin:round" d="M4 38 C10 54 28 64 46 64 C64 64 78 58 80 48 C81 42 77 39 72 40 C64 34 62 22 68 14 C70 12 75 12.5 79 14.5 L87 21.5 L80.5 11 C78 7.5 72 6 68 9 C62 14 57.5 24 59.5 32 C61 38 62 42 58 44 C52 34 38 28 24 32 C16 34 10 36 4 38 Z"/><path style="fill:none;stroke:var(--sw-wing);stroke-width:.8;stroke-linecap:round" d="M20 36 C30 32 44 34 54 46 M24 40 C32 38 42 40 48 47 M28 44 C34 43 40 45 43 49"/><path style="fill:var(--sw-beak)" d="M79.2 14.6 L87 21.5 L80.5 11 C79.8 12 79.4 13.3 79.2 14.6 Z"/><circle style="fill:var(--sw-eye)" cx="73.2" cy="11.2" r="1.1"/></symbol><clipPath id="cx-above"><rect x="0" y="0" width="960" height="118"/></clipPath><clipPath id="cx-below"><rect x="0" y="118" width="960" height="40"/></clipPath></defs><g clip-path="url(#cx-above)"><g class="sw white" transform="translate(70 118) scale(0.86 0.86) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(180 118) scale(0.95 0.95) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(292 118) scale(0.9 0.9) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(400 118) scale(1.0 1.0) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(660 118) scale(0.95 0.95) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(770 118) scale(0.9 0.9) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(880 118) scale(0.98 0.98) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="bs-glide"><g class="sw black" transform="translate(530 118) scale(-1.12 1.12) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g></g></g><g class="reflect" clip-path="url(#cx-below)"><g transform="translate(0 236) scale(1 -1)"><g class="sw white" transform="translate(70 118) scale(0.86 0.86) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(180 118) scale(0.95 0.95) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(292 118) scale(0.9 0.9) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(400 118) scale(1.0 1.0) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(660 118) scale(0.95 0.95) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(770 118) scale(0.9 0.9) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="sw white" transform="translate(880 118) scale(0.98 0.98) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g><g class="bs-glide"><g class="sw black" transform="translate(530 118) scale(-1.12 1.12) translate(-50 -57)"><use href="#cx-swan" width="100" height="80"/></g></g></g></g><line class="water" x1="0" y1="118" x2="960" y2="118"/><path class="ripple" d="M40 128 h60 M150 126 h80 M262 129 h56 M370 127 h70 M630 128 h64 M742 126 h60 M850 129 h70"/><g class="bs-rings"><ellipse cx="530" cy="120" rx="40" ry="4"/><ellipse cx="530" cy="120" rx="40" ry="4"/></g></svg>
+    <div class="author">Yusuf Olatunji Tijani</div>
+    <div class="meta">University of the Witwatersrand</div>
+    <div class="logo"><img src="assets/wits-logo.svg" alt="University of the Witwatersrand"></div>
+  </div>
+</section>
+
+<!-- =============================================================
+     WARM-UP
+     ============================================================= -->
+<section class="slide top one-by-one" data-widget="regions" data-title="A warm-up: how many regions?">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-demo">INTERACTIVE</span> Warm-up</div>
+    <h2 class="title">A warm-up: how many regions?</h2>
+    <p class="prose">Put $n$ points on a circle, join every pair with a chord, and count the regions.</p>
+    <div class="steps">
+      <div>
+        <div class="circles" id="rg-small"></div>
+        <p class="seq">1, &nbsp;2, &nbsp;4, &nbsp;8, &nbsp;16, &nbsp;… &nbsp;&nbsp;<span class="q">What comes next?</span></p>
+      </div>
+      <div class="cols mid mt-sm">
+        <div class="big-circle" id="rg-big"></div>
+        <div>
+          <div class="answer-31" id="rg-count">31</div>
+          <p class="prose center">Not 32. The number of regions is</p>
+          <div class="eq big">$$\binom{n}{4}+\binom{n}{2}+1$$</div>
+          <div class="control"><div class="control-header"><span class="control-name">points on the circle $n$</span><span class="control-value" id="rg-n-v">6</span></div><input type="range" id="rg-n" min="1" max="9" step="1" value="6"></div>
+          <p class="note-small">1, 2, 4, 8, 16, 31, 57, 99, 163, … (OEIS A000127)</p>
+        </div>
+      </div>
+    </div>
+    <div class="steps"><div class="lesson"><b>Lesson.</b> You just watched a beautiful pattern fail at the sixth step. Hold that feeling for the rest of the talk.</div></div>
+  </div>
+</section>
+
+<!-- =============================================================
+     DEFINITIONS
+     ============================================================= -->
+<section class="slide top one-by-one" data-title="What is a conjecture?">
+  <div class="slide-inner">
+    <div class="eyebrow">Definitions · 1 of 2</div>
+    <h2 class="title">What is a conjecture?</h2>
+    <div><div class="cards steps">
+      <div class="block"><div class="block-title">It is a guess</div><div class="body">Made by a serious mathematician after many experiments.</div></div>
+      <div class="block"><div class="block-title">It feels true</div><div class="body">It works for every case anyone has tried: ten, a thousand, a billion.</div></div>
+      <div class="block"><div class="block-title">It is not proved</div><div class="body">Nobody has shown it must hold for <em>all</em> cases.</div></div>
+    </div></div>
+    <div class="steps"><div>
+    <p class="statement">A conjecture is a theorem waiting for a verdict: a proof, or the one number that breaks it.</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="slide top" data-title="What is a counterexample?">
+  <div class="slide-inner">
+    <div class="eyebrow">Definitions · 2 of 2</div>
+    <h2 class="title">What is a counterexample?</h2>
+    <div class="cols c-21 mid">
+      <p class="statement" style="text-align:left;margin:0">To prove “all swans are white” you must check every swan that ever lived.<br><br>To disprove it you need <span class="key">one black swan</span>.</p>
+      <svg class="swan-fig" viewBox="0 0 220 150" role="img" aria-label="One black swan on the water, turned away from a row of white swans">
+  <defs><symbol id="cx-swan2" viewBox="0 0 100 80" overflow="visible"><path style="fill:var(--sw-body);stroke:var(--sw-line);stroke-width:1.3;stroke-linejoin:round" d="M4 38 C10 54 28 64 46 64 C64 64 78 58 80 48 C81 42 77 39 72 40 C64 34 62 22 68 14 C70 12 75 12.5 79 14.5 L87 21.5 L80.5 11 C78 7.5 72 6 68 9 C62 14 57.5 24 59.5 32 C61 38 62 42 58 44 C52 34 38 28 24 32 C16 34 10 36 4 38 Z"/><path style="fill:none;stroke:var(--sw-wing);stroke-width:.8;stroke-linecap:round" d="M20 36 C30 32 44 34 54 46 M24 40 C32 38 42 40 48 47 M28 44 C34 43 40 45 43 49"/><path style="fill:var(--sw-beak)" d="M79.2 14.6 L87 21.5 L80.5 11 C79.8 12 79.4 13.3 79.2 14.6 Z"/><circle style="fill:var(--sw-eye)" cx="73.2" cy="11.2" r="1.1"/></symbol>
+  <clipPath id="cx-above2"><rect x="0" y="0" width="220" height="112"/></clipPath><clipPath id="cx-below2"><rect x="0" y="112" width="220" height="40"/></clipPath></defs>
+  <g clip-path="url(#cx-above2)">
+    <g class="sw white" style="opacity:.55" transform="translate(32 112) scale(0.55 0.55) translate(-50 -57)"><use href="#cx-swan2" width="100" height="80"/></g>
+    <g class="sw white" style="opacity:.55" transform="translate(70 112) scale(0.6 0.6) translate(-50 -57)"><use href="#cx-swan2" width="100" height="80"/></g>
+    <g class="sw black" transform="translate(150 112) scale(-1.25 1.25) translate(-50 -57)"><use href="#cx-swan2" width="100" height="80"/></g>
+  </g>
+  <g class="reflect" clip-path="url(#cx-below2)"><g transform="translate(0 224) scale(1 -1)">
+    <g class="sw white" transform="translate(32 112) scale(0.55 0.55) translate(-50 -57)"><use href="#cx-swan2" width="100" height="80"/></g>
+    <g class="sw white" transform="translate(70 112) scale(0.6 0.6) translate(-50 -57)"><use href="#cx-swan2" width="100" height="80"/></g>
+    <g class="sw black" transform="translate(150 112) scale(-1.25 1.25) translate(-50 -57)"><use href="#cx-swan2" width="100" height="80"/></g>
+  </g></g>
+  <line class="water" x1="0" y1="112" x2="220" y2="112"/>
+  <path class="ripple" d="M14 122 h40 M58 120 h30 M118 124 h64 M128 119 h44"/>
+</svg>
+    </div>
+    <div class="cards two mt-md">
+      <div class="block"><div class="block-title">To prove &nbsp;$\forall x\; P(x)$</div><div class="body">You need an argument that covers every case, forever.</div></div>
+      <div class="block alert"><div class="block-title">To disprove &nbsp;$\forall x\; P(x)$</div><div class="body">You need one $x$ with $\neg P(x)$. Just one. <em>The number is the proof.</em></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- =============================================================
+     HALL OF BROKEN CONJECTURES
+     ============================================================= -->
+<section class="slide section-slide" data-section="Hall of broken conjectures">
+  <div class="slide-inner">
+    <div class="part">Part two</div>
+    <h2>Six Broken Conjectures</h2>
+    <div class="rule-hz"></div>
+    <ul class="subs"><li>Euler · Fermat · Mersenne · Euler · de Polignac · Nicomachus</li></ul>
+  </div>
+</section>
+
+<section class="slide top" data-title="Our hero: Leonhard Euler">
+  <div class="slide-inner">
+    <div class="eyebrow">Hall of broken conjectures</div>
+    <h2 class="title">Our hero: Leonhard Euler (1707–1783)</h2>
+    <div class="cols c-12 mid">
+      <div>
+        <img class="portrait" src="figures/Euler1.jpg" alt="Portrait of Leonhard Euler">
+        <div class="caption">Leonhard Euler</div>
+      </div>
+      <ul class="list">
+        <li>One of the most prolific mathematicians in history: about 850 works, nearly half of them written after he lost his sight.</li>
+        <li>Gave us $e$, $i$, $f(x)$ and $\sum$ as we write them, made $\pi$ standard, and gave us $e^{i\pi}+1=0$.</li>
+        <li>Appears in this talk <span class="key">three times</span>: twice as the one who was wrong, once as the one who found the counterexample.</li>
+      </ul>
+    </div>
+    <div class="lesson"><b>Lesson.</b> Being wrong is not a sign of weakness. Euler was wrong often, in public, about big things, and remained Euler.</div>
+  </div>
+</section>
+
+<section class="slide top one-by-one" data-title="Counterexample 1: Euler's guess">
+  <div class="slide-inner">
+    <div class="eyebrow">Counterexample 1 · Number theory · 1769</div>
+    <h2 class="title">Euler’s guess</h2>
+    <div class="cols c-12 mid">
+      <div>
+        <img class="portrait" style="max-width:21rem" src="figures/Euler1.jpg" alt="Leonhard Euler">
+        <div class="caption">Leonhard Euler (1707–1783)</div>
+      </div>
+      <div class="steps">
+        <div class="block" style="margin-top:0"><div class="block-title">What everyone knew</div><div class="body">Two squares can make a square: $3^2+4^2=5^2$. Two cubes can never make a cube. But three can: $3^3+4^3+5^3=6^3$.</div></div>
+        <div class="block"><div class="block-title">The guess</div><div class="body">Euler: to make an $n$-th power you need <strong>at least $n$</strong> of them. Three cubes. Four fourth powers. Five fifth powers. And so on, forever.</div></div>
+        <div class="block alert"><div class="block-title">The record</div><div class="body"><span class="bignum">197 years</span><br>Nobody proved it. Nobody broke it. It was Euler; who would bet against Euler?</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide top one-by-one" data-widget="search5" data-title="The two-sentence paper (1966)">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-demo">INTERACTIVE</span> Counterexample 1 · The break · 1966</div>
+    <h2 class="title">The two-sentence paper</h2>
+    <div class="bigeq">27<sup>5</sup> + 84<sup>5</sup> + 110<sup>5</sup> + 133<sup>5</sup> = 144<sup>5</sup></div>
+    <div class="demo even">
+      <div>
+        <div class="steps"><div class="block" style="margin-top:0"><div class="block-title">What happened</div><div class="body small">L. J. Lander and T. R. Parkin, <em>Bulletin of the AMS</em>, 1966. The whole paper: this equation and one sentence saying it is a counterexample. Four fifth powers make a fifth power; Euler said you need five.<br><span class="muted">1988: Elkies broke the fourth-power case too; Frye found the smallest, $95800^4+217519^4+414560^4=422481^4$.</span></div></div></div>
+        <div class="control mt-sm"><div class="control-header"><span class="control-name">search $a^5+b^5+c^5+d^5=e^5$ for all $e$ up to</span><span class="control-value" id="s5-e-v">150</span></div><input type="range" id="s5-e" min="50" max="250" step="10" value="150"></div>
+        <div class="btn-row mt-sm"><button class="btn" id="s5-run">Run the search</button><span class="note" id="s5-status"></span></div>
+        <div class="progress-line"><div id="s5-bar"></div></div>
+        <div class="found" id="s5-found"><span class="none">no solutions yet</span></div>
+      </div>
+      <div>
+        <img class="paper-fig full" src="figures/lander_parkin_1966.png" alt="The 1966 Bulletin of the AMS note by Lander and Parkin: a direct search on the CDC 6600 yielded 27^5 + 84^5 + 110^5 + 133^5 = 144^5">
+        <p class="caption">The complete paper. <em>Bulletin of the American Mathematical Society</em> 72 (1966), p. 1079.</p>
+      </div>
+    </div>
+    <div class="steps"><div class="lesson"><b>Lesson.</b> A computer can be your telescope. No proof is needed: anyone with a calculator can check the paper in a minute.</div></div>
+  </div>
+</section>
+
+<section class="slide top one-by-one" data-widget="fermat" data-title="Counterexample 2: Fermat's claim about Fermat numbers">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-demo">INTERACTIVE</span> Counterexample 2 · Number theory · 1640 → 1732</div>
+    <h2 class="title">Fermat’s claim about Fermat numbers</h2>
+    <div class="demo even">
+      <div>
+        <div class="steps">
+<div class="block" style="margin-top:0"><div class="block-title">The claim (Fermat, c. 1640)</div><div class="body">Every $F_n = 2^{2^n}+1$ is prime. And look: $F_0=3$, $F_1=5$, $F_2=17$, $F_3=257$, $F_4=65\,537$. All prime.</div></div>
+        <div class="block alert"><div class="block-title">The break (Euler, 1732)</div><div class="body">$F_5 = 4\,294\,967\,297 = 641 \times 6\,700\,417$.<br>Euler did not try four billion divisors. Euler showed that any prime factor of $F_5$ must have the form $64k+1$, so only those need testing.</div></div>
+</div>
+      </div>
+      <div>
+        <p class="note">Candidates $64k+1$, $k = 1, 2, 3, \ldots$ Press the button to test the next one.</p>
+        <div class="cands" id="fm-cands"></div>
+        <div class="btn-row"><button class="btn" id="fm-next">Test the next candidate</button></div>
+        <div class="cand-log mt-sm" id="fm-log">Nothing tested yet.</div>
+      </div>
+    </div>
+    <div class="steps"><div class="lesson"><b>Lesson.</b> Five examples is a pattern, not a proof, even for Fermat. And structure beats brute force: 641 is the fifth <em>prime</em> candidate, not the four-billionth number.</div></div>
+  </div>
+</section>
+
+<section class="slide top one-by-one" data-widget="mersenne" data-title="Counterexample 3: Mersenne's list">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-demo">INTERACTIVE</span> Counterexample 3 · Number theory · 1644 → 1876</div>
+    <h2 class="title">Mersenne’s list</h2>
+    <div class="demo even">
+      <div>
+        <div class="steps">
+          <div class="block" style="margin-top:0"><div class="block-title">The claim (Mersenne, 1644)</div><div class="body">
+            <img class="portrait-inline" src="figures/mersenne.jpg" alt="Marin Mersenne">
+            $2^p-1$ is prime for exactly these primes $p$ up to 257: $2, 3, 5, 7, 13, 17, 19, 31, 67, 127, 257$. The list was trusted for over two centuries.
+          </div></div>
+          <div class="block alert"><div class="block-title">The break (Lucas 1876, Cole 1903)</div><div class="body">
+            Lucas, 1876: $2^{67}-1$ is composite. He proved it without finding a single factor.
+            <div class="steps in-card"><div class="collapse">
+              Cole, 1903, found the factors:
+              $$2^{67}-1 = 193\,707\,721 \times 761\,838\,257\,287.$$
+              The list has five errors: 67 and 257 are composite; 61, 89 and 107 are missing.
+            </div></div>
+          </div></div>
+        </div>
+      </div>
+      <div>
+        <p class="note">Mersenne’s list. Click an exponent and the browser runs the Lucas–Lehmer test on $2^p-1$.</p>
+        <div class="chips" id="ms-list"></div>
+        <p class="note mt-xs">Three more primes to try:</p>
+        <div class="chips" id="ms-missing"></div>
+        <div class="cand-log mt-sm" id="ms-out">Nothing tested yet.</div>
+      </div>
+    </div>
+    <div class="steps"><div class="story"><b>The story goes.</b> New York, October 1903, a meeting of the American Mathematical Society. Frank Nelson Cole walks to the board without a word, writes $2^{67}-1 = 147\,573\,952\,589\,676\,412\,927$, moves to the second board, multiplies $193\,707\,721 \times 761\,838\,257\,287$ by hand, arrives at the same number, and sits down. The room stands and applauds. Asked how long it took him: “three years of Sundays.”</div></div>
+  </div>
+</section>
+
+<section class="slide top one-by-one" data-widget="latin" data-title="Counterexample 4: Euler's 36 officers">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-demo">INTERACTIVE</span> Counterexample 4 · Combinatorics · 1782 → 1959</div>
+    <h2 class="title">Euler’s 36 officers</h2>
+    <div class="demo">
+      <div>
+        <div class="steps">
+<div class="block" style="margin-top:0"><div class="block-title">The claim</div><div class="body small">6 regiments, 6 ranks, one officer per pair. Arrange all 36 in a $6\times6$ square so each row and column shows every regiment once and every rank once. Euler could not, and conjectured it is impossible for <strong>every</strong> order $4k+2$: $6, 10, 14, \ldots$ For order 6 he was right (Tarry, 1901).</div></div>
+        <div class="block alert"><div class="block-title">The break (Bose, Shrikhande, Parker, 1959)</div><div class="body small">Order 10 works. The result made the front page of the <em>New York Times</em>. Within a year: every order except 2 and 6 works.</div></div>
+</div>
+      </div>
+      <div>
+        <p class="note">Colour = regiment, letter = rank. Choose the order:</p>
+        <div class="chips" id="gl-chips"><button class="chip" data-value="3">3</button><button class="chip" data-value="4">4</button><button class="chip active" data-value="5">5</button><button class="chip" data-value="6">6</button><button class="chip" data-value="7">7</button></div>
+        <div class="gl" id="gl-grid"></div>
+        <div class="gl-note" id="gl-note"></div>
+      </div>
+    </div>
+    <div class="steps"><div class="lesson"><b>Lesson.</b> A correct small case can lead a genius to a wrong general rule. These squares now design experiments in statistics; Sudoku is a cousin.</div></div>
+  </div>
+</section>
+
+<section class="slide top one-by-one" data-widget="polignac" data-title="Counterexample 5: “I checked up to three million”">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-demo">INTERACTIVE</span> Counterexample 5 · Number theory · 1849 · the number is 127</div>
+    <h2 class="title">“I checked up to three million”</h2>
+    <div class="demo even">
+      <div class="steps">
+        <div class="block" style="margin-top:0"><div class="block-title">The claim (de Polignac, 1849)</div><div class="body">Every odd number bigger than 1 is a prime plus a power of two.<br><span class="muted">$9 = 5 + 4$, &nbsp; $15 = 7 + 8$, &nbsp; $51 = 19 + 32$, &nbsp; $99 = 67 + 32$.</span><br>He announced that he had verified it up to three million.</div></div>
+        <div class="block alert"><div class="block-title">The break</div><div class="body">It fails at <strong>127</strong>. Seven subtractions, done on the right, are the entire proof. De Polignac had to withdraw the claim.</div></div>
+      </div>
+      <div>
+        <p class="note">Take 127 and subtract every power of two below it. Is anything left over prime?</p>
+        <table class="sub" id="pg-table"></table>
+        <div class="btn-row mt-sm"><button class="btn" id="pg-next">Subtract the next power of two</button></div>
+        <div class="oddgrid" id="pg-grid" hidden></div>
+        <p class="note-small" id="pg-note" hidden>Odd numbers up to 399. In red: the ones that are not a prime plus a power of two.</p>
+      </div>
+    </div>
+    <div class="steps"><div class="lesson"><b>Lesson.</b> “I checked” is a claim too. The first counterexample was not near three million; it was at 127, and a Grade 7 learner can verify it in a minute.</div></div>
+  </div>
+</section>
+
+<section class="slide top one-by-one" data-title="Counterexample 6: the oldest pattern in the room">
+  <div class="slide-inner">
+    <div class="eyebrow">Counterexample 6 · Number theory · about 100 AD → the 1400s · the number is 33 550 336</div>
+    <h2 class="title">The oldest pattern in the room</h2>
+    <div class="cols c-12">
+      <div class="steps">
+        <div class="block" style="margin-top:0"><div class="block-title">Perfect numbers</div><div class="body small">A number is perfect if it equals the sum of its smaller divisors: $6 = 1+2+3$, &nbsp; $28 = 1+2+4+7+14$.</div></div>
+        <div class="block"><div class="block-title">The claim (Nicomachus, about 100 AD)</div><div class="body small">There is exactly one with one digit, one with two, one with three, one with four, and so on. And they end in 6, 8, 6, 8, … in turn.</div></div>
+        <div class="block alert brk"><div class="block-title">The break</div><div class="body small">The fifth perfect number has <strong>eight</strong> digits. The sixth ends in 6 again. The claim had been repeated for more than a thousand years.</div></div>
+      </div>
+      <div>
+        <table class="ptable">
+          <thead><tr><th>Perfect number</th><th>Digits</th><th>Ends in</th></tr></thead>
+          <tbody>
+            <tr><td>6</td><td>1</td><td>6</td></tr>
+            <tr><td>28</td><td>2</td><td>8</td></tr>
+            <tr><td>496</td><td>3</td><td>6</td></tr>
+            <tr><td>8 128</td><td>4</td><td>8</td></tr>
+            <tr class="late"><td class="hit">33 550 336</td><td class="hit">8</td><td>6</td></tr>
+            <tr class="late"><td>8 589 869 056</td><td>10</td><td class="hit">6</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="steps"><div class="lesson"><b>Lesson.</b> Four examples and a respected name were enough to keep a false statement alive for well over a thousand years. Four is not a pattern. Neither is forty.</div></div>
+  </div>
+</section>
+
+<section class="slide top" data-widget="survival" data-title="How long did they survive?">
+  <div class="slide-inner">
+    <div class="eyebrow">Hall of broken conjectures</div>
+    <h2 class="title">How long did they survive?</h2>
+    <div class="bars" id="sv-bars"></div>
+    <div class="lesson"><b>Lesson.</b> Age is not evidence. The oldest claim in the talk was repeated for more than a thousand years, and every one of these fell to a single explicit object.</div>
+  </div>
+</section>
+
+<!-- =============================================================
+     LESSONS
+     ============================================================= -->
+<section class="slide section-slide" data-section="Lessons">
+  <div class="slide-inner">
+    <div class="part">Part three</div>
+    <h2>Lessons</h2>
+    <div class="rule-hz"></div>
+    <ul class="subs"><li>Three ways to be fooled · How to hunt a counterexample</li></ul>
+  </div>
+</section>
+
+<section class="slide top" data-title="Why do great mathematicians get it wrong?">
+  <div class="slide-inner">
+    <div class="eyebrow">Lessons · three ways to be fooled</div>
+    <h2 class="title">Why do great mathematicians get it wrong?</h2>
+    <div class="cards">
+      <div class="block alert trap"><img class="trap-face" src="figures/Euler1.jpg" alt="Leonhard Euler" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'trap-face mono',textContent:'E'}))"><div class="block-title">Small numbers lie</div><div class="body small">Fermat numbers are prime five times in a row. Euler’s $n^2+n+41$ is prime forty times in a row.</div></div>
+      <div class="block alert trap"><img class="trap-face" src="figures/mersenne.jpg" alt="Marin Mersenne"><div class="block-title">Authority lies</div><div class="body small">Mersenne’s list was trusted for over two centuries because Mersenne said so. Euler’s claim stood for 197 years because Euler said so. A famous name on a statement is not evidence for it.</div></div>
+      <div class="block alert trap"><div class="trap-face mono" style="font-size:1.35rem">127</div><div class="block-title">“I checked” lies</div><div class="body small">De Polignac said he had verified his claim up to three million. It fails at 127. Someone else’s checking, and your own, is a claim too, until you have done it carefully.</div></div>
+    </div>
+    <p class="statement">The pattern-recognition trap: true for many $\neq$ true for all.</p>
+    <div class="lesson"><b>Lesson.</b> Euler had no computer. The first counterexample to his fifth-power claim is small, but you still have to search up to 144.</div>
+  </div>
+</section>
+
+<section class="slide top one-by-one" data-title="How to hunt a counterexample">
+  <div class="slide-inner">
+    <div class="eyebrow">Lessons · your toolbox</div>
+    <h2 class="title">How to hunt a counterexample</h2>
+    <div class="cards steps">
+      <div class="block"><div class="block-title">1. Check the extremes</div><div class="body small">$n = 0, 1, 2$. Huge $n$. Primes, powers of 2, squares. Negatives if allowed.</div></div>
+      <div class="block"><div class="block-title">2. Check the boundary</div><div class="body small">$a = b$? A degenerate triangle? An empty set? An angle of $0^\circ$ or $180^\circ$?</div></div>
+      <div class="block"><div class="block-title">3. Break the symmetry</div><div class="body small">Most false claims secretly assume balance. Make one variable much bigger than the rest.</div></div>
+      <div class="block"><div class="block-title">4. Small search, big think</div><div class="body small">Juniors: by hand to 20. Seniors: ten lines of Python to a million. Lander and Parkin did no more.</div></div>
+      <div class="block"><div class="block-title">5. Let structure narrow the search</div><div class="body small">Ask what a counterexample <em>must</em> look like. Euler: a factor of $F_5$ is $64k+1$, so test a handful.</div></div>
+      <div class="block alert"><div class="block-title">6. If you can’t find one, prove there isn’t one</div><div class="body small">Euler searched for a $6\times6$ officers square and failed. Tarry checked every case in 1901 and turned that failed search into a theorem. “Prove or disprove” has two right answers, and the hunt tells you which.</div></div>
+    </div>
+    <div class="steps"><div class="lesson"><b>Lesson.</b> Tools 1 to 3 cost one minute each. Use them before you touch a computer or start a proof.</div></div>
+  </div>
+</section>
+
+<!-- =============================================================
+     YOUR TURN
+     ============================================================= -->
+<section class="slide section-slide" data-section="Your turn">
+  <div class="slide-inner">
+    <div class="part">Part four</div>
+    <h2>Your Turn</h2>
+    <div class="rule-hz"></div>
+    <ul class="subs"><li>A two-minute challenge · The reveal · Open bounties</li></ul>
+  </div>
+</section>
+
+<section class="slide top quick-check" data-widget="timer" data-title="Your turn: pick your level, two minutes">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-check">LIVE CHALLENGE</span> No computers, no calculators</div>
+    <h2 class="title">Your turn: pick your level, two minutes</h2>
+    <div class="cards">
+      <div class="block"><div class="block-title">Junior</div><div class="body">Cole needed three years of Sundays to break $p=67$. Find a <em>smaller</em> prime $p$ for which $2^p-1$ is not prime.<br><span class="muted">$3,\ 7,\ 31,\ 127,\ \ldots$ are prime. Keep going.</span></div></div>
+      <div class="block"><div class="block-title">Senior</div><div class="body">Is $n^2+n+41$ prime for every $n\ge0$?<br><span class="muted">$41, 43, 47, 53, \ldots, 1601$: forty primes in a row.</span></div></div>
+      <div class="block"><div class="block-title">Undergraduate</div><div class="body">If $2^n\equiv2 \pmod n$, must $n$ be prime?<br><span class="muted">The so-called “Chinese hypothesis”.</span></div></div>
+    </div>
+    <div class="timer" id="tm-clock">2:00</div>
+    <div class="btn-row" style="justify-content:center"><button class="btn" id="tm-start">Start</button></div>
+    <div class="lesson"><b>Lesson.</b> Find the black swan. Which tool from the toolbox gets you there fastest?</div>
+  </div>
+</section>
+
+<section class="slide top" data-widget="reveal" data-title="The reveal">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-demo">INTERACTIVE</span> Live challenge · answers appear one at a time with →</div>
+    <h2 class="title">The reveal</h2>
+    <div class="steps">
+      <div class="block alert" style="margin-top:0"><div class="block-title">Junior</div><div class="body small">
+        $2^{11}-1 = 2047 = 23\times89$. The fifth prime exponent already fails, and $11$ was never on Mersenne’s list; $67$ was.
+        <div class="chips mt-xs" id="rv-p"><button class="chip" data-value="2">p=2</button><button class="chip" data-value="3">p=3</button><button class="chip" data-value="5">p=5</button><button class="chip" data-value="7">p=7</button><button class="chip active" data-value="11">p=11</button><button class="chip" data-value="13">p=13</button><button class="chip" data-value="23">p=23</button></div>
+        <div class="kv" id="rv-p-out"></div>
+      </div></div>
+      <div class="block alert"><div class="block-title">Senior</div><div class="body small">
+        $n=40$: $40^2+40+41 = 41\cdot40+41 = 41^2$. (And $n=41$ gives $41\times43$.) Red cells are composite:
+        <div class="strip" id="rv-strip"></div>
+      </div></div>
+      <div class="block alert"><div class="block-title">Undergraduate</div><div class="body small">
+        $341 = 11\times31$, yet $2^{341}\equiv2 \pmod{341}$. Found by Sarrus in 1819. <span id="rv-pseudo"></span>
+      </div></div>
+    </div>
+    <div class="lesson"><b>Lesson.</b> In two minutes you did what this whole talk is about. Tool 5, ask what a counterexample <em>must</em> look like, wins all three.</div>
+  </div>
+</section>
+
+<section class="slide top" data-widget="collatz" data-title="Conjectures still waiting for their black swan">
+  <div class="slide-inner">
+    <div class="eyebrow"><span class="tag-demo">INTERACTIVE</span> Open bounties</div>
+    <h2 class="title">Conjectures still waiting for their black swan</h2>
+    <div class="demo">
+      <div>
+        <div class="canvas-wrap r-16x10"><canvas id="co-canvas" aria-label="The Collatz trajectory of the chosen starting number"></canvas></div>
+        <div class="control mt-xs"><div class="control-header"><span class="control-name">Collatz: start at</span><span class="control-value" id="co-n-v"></span></div><input type="range" id="co-n" min="1" max="2000" step="1" value="27"></div>
+        <div class="readout"><div class="row"><span class="label">steps to reach 1</span><span class="value" id="co-steps"></span></div><div class="row"><span class="label">highest point</span><span class="value" id="co-peak"></span></div></div>
+      </div>
+      <div>
+        <div class="block" style="margin-top:0"><div class="block-title">Collatz</div><div class="body small">Halve if even, triple-plus-one if odd. Does every start reach 1? Verified below about $10^{20}$. Nobody knows.</div></div>
+        <div class="block"><div class="block-title">Goldbach</div><div class="body small">Every even number above 2 is a sum of two primes. Checked to $4\times10^{18}$. The weak version (Helfgott, 2013) is proved; the strong one is open.</div></div>
+        <div class="block"><div class="block-title">Euler, unfinished</div><div class="body small">Sixth powers and up: can fewer than $n$ $n$-th powers sum to an $n$-th power? No example, no proof.</div></div>
+      </div>
+    </div>
+    <div class="lesson"><b>Lesson.</b> You don’t need to be Euler to break Euler. You need one number. (Start with smaller, newer conjectures; these three have eaten careers.)</div>
+  </div>
+</section>
+
+<section class="slide top" data-title="Takeaway">
+  <div class="slide-inner">
+    <div class="eyebrow">Takeaway</div>
+    <h2 class="title">Be the black-swan hunter</h2>
+    <div class="cards">
+      <div class="block"><div class="block-title">One</div><div class="body">Never trust a pattern without a proof.</div></div>
+      <div class="block"><div class="block-title">Two</div><div class="body">One counterexample outweighs a thousand examples.</div></div>
+      <div class="block"><div class="block-title">Three</div><div class="body">The shortest paper can be the most famous.</div></div>
+    </div>
+    <p class="statement"><em>“In mathematics, a counterexample is not a failure. It is a discovery.”</em></p>
+  </div>
+</section>
+
+<!-- =============================================================
+     THANK YOU
+     ============================================================= -->
+<section class="slide thanks" data-widget="thanks" data-title="Thank you for your attention" data-section="Closing">
+  <div class="slide-inner">
+    <div class="tw" id="tw">
+      <div class="tw-platen" aria-hidden="true"><span class="tw-knob"></span><span class="tw-roller"></span><span class="tw-knob"></span></div>
+      <div class="tw-paper">
+        <p class="tw-line tw-big" data-type>Thank you for your attention.</p>
+        <p class="tw-line tw-conj" data-type>Conjecture: nobody in this room has a question.</p>
+        <div class="tw-stamp">Questions?</div>
+        <p class="tw-line tw-small" data-type>One raised hand is enough to disprove it.</p>
+        <p class="tw-sign">Yusuf Olatunji Tijani &nbsp;/&nbsp; University of the Witwatersrand</p>
+      </div>
+    </div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tw-worn"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.6 2.3" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></svg>
+  </div>
+</section>
+
+</div>
+
+<script src="assets/deck.js"></script>
+<script>
+// ============================================================
+// Demonstrations for this deck
+// ============================================================
+const {widget, Plot, bind, val, chips, drag, css, fmt, typeset, $} = PHYS;
+
+// Size a plain canvas to its CSS box (for the hand-drawn demos)
+function sizeCanvas(c){
+  const r = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2.5);
+  const W = Math.max(50, r.width), H = Math.max(50, r.height);
+  if (c.width !== Math.round(W * dpr) || c.height !== Math.round(H * dpr)){ c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); }
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  return {ctx, W, H};
+}
+function isPrime(m){ if (m < 2) return false; for (let p = 2; p * p <= m; p++) if (m % p === 0) return false; return true; }
+function factor(m){ const f = []; let x = m; for (let p = 2; p * p <= x; p++) while (x % p === 0){ f.push(p); x /= p; } if (x > 1) f.push(x); return f; }
+function modpow(b, e, m){ let r = 1n; b %= m; while (e > 0n){ if (e & 1n) r = r * b % m; b = b * b % m; e >>= 1n; } return r; }
+// run fn when the slide's own ↺ reset button (added by deck.js) is pressed
+function onReset(id, fn){ document.addEventListener('click', e => { const b = e.target.closest('.reset-btn'); if (b && $(id).closest('section').contains(b)) fn(); }); }
+const choose = (n, k) => { if (k < 0 || k > n) return 0; let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return Math.round(r); };
+
+// ------------------------------------------------------------
+// Warm-up: points on a circle, chords, regions
+// ------------------------------------------------------------
+widget('regions', () => {
+  // points slightly off the regular polygon, so no three chords meet at one
+  // point (a regular hexagon's long diagonals do, and that would give 30)
+  const angle = (k, n) => 2 * Math.PI * k / n + 0.35 * Math.sin(1.7 * k + 0.4) - 0.2;
+  function svg(n, size){
+    const r = 0.92, pts = [];
+    for (let k = 0; k < n; k++) pts.push([Math.cos(angle(k, n)) * r, Math.sin(angle(k, n)) * r]);
+    let s = `<svg viewBox="-1 -1 2 2" width="${size}" height="${size}" aria-label="${n} points on a circle with all chords drawn">`;
+    s += `<circle cx="0" cy="0" r="${r}" fill="none" stroke="var(--ink-soft)" stroke-width="0.03"/>`;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++)
+      s += `<line x1="${pts[i][0]}" y1="${pts[i][1]}" x2="${pts[j][0]}" y2="${pts[j][1]}" stroke="var(--blue)" stroke-width="0.022"/>`;
+    for (const [x, y] of pts) s += `<circle cx="${x}" cy="${y}" r="0.06" fill="var(--red)"/>`;
+    return s + '</svg>';
+  }
+  const regions = n => choose(n, 4) + choose(n, 2) + 1;
+  let html = '';
+  for (let n = 1; n <= 5; n++) html += `<figure>${svg(n, 140)}<figcaption>${n} point${n > 1 ? 's' : ''}: <b>${regions(n)}</b> region${regions(n) > 1 ? 's' : ''}</figcaption></figure>`;
+  $('rg-small').innerHTML = html;
+  bind('rg-n', draw);
+  function draw(){
+    const n = val('rg-n');
+    $('rg-n-v').textContent = n;
+    $('rg-big').innerHTML = svg(n, 360);
+    $('rg-count').textContent = regions(n);
+  }
+  return {draw};
+});
+
+// ------------------------------------------------------------
+// 1966: search a^5+b^5+c^5+d^5 = e^5 in the browser (meet in the middle)
+// ------------------------------------------------------------
+widget('search5', () => {
+  let running = false, raf = 0;
+  const p5 = x => x * x * x * x * x;
+  bind('s5-e', () => { $('s5-e-v').textContent = val('s5-e'); });
+  $('s5-run').addEventListener('click', run);
+  onReset('s5-run', reset);
+  function reset(){
+    cancelAnimationFrame(raf); running = false;
+    $('s5-e').value = 150; $('s5-e-v').textContent = 150;
+    $('s5-found').innerHTML = '<span class="none">no solutions yet</span>';
+    $('s5-status').textContent = ''; $('s5-bar').style.width = '0';
+    $('s5-run').disabled = false;
+  }
+  function run(){
+    if (running) return;
+    running = true; $('s5-run').disabled = true;
+    const E = val('s5-e'), t0 = performance.now();
+    // every a^5 + b^5 with a <= b, keyed by the sum
+    const pairs = new Map();
+    for (let a = 1; a <= E; a++) for (let b = a; b <= E; b++){ const s = p5(a) + p5(b); if (!pairs.has(s)) pairs.set(s, [a, b]); }
+    const found = []; let e = 2, checks = 0;
+    $('s5-found').innerHTML = '';
+    function chunk(){
+      const until = performance.now() + 16;
+      while (e <= E && performance.now() < until){
+        const e5 = p5(e);
+        for (let d = 1; d < e; d++){
+          const d5 = p5(d);
+          for (let c = 1; c <= d; c++){
+            const rest = e5 - d5 - p5(c); checks++;
+            if (rest < 2) break;
+            const ab = pairs.get(rest);
+            if (ab && ab[1] <= c) found.push([ab[0], ab[1], c, d, e]);
+          }
+        }
+        e++;
+      }
+      $('s5-bar').style.width = (100 * (e - 2) / (E - 1)) + '%';
+      $('s5-status').textContent = `searching e = ${Math.min(e, E)} …`;
+      if (e <= E){ raf = requestAnimationFrame(chunk); return; }
+      const ms = performance.now() - t0;
+      $('s5-status').textContent = `done: ${fmt(checks, 0)} sums checked in ${ms < 1000 ? Math.round(ms) + ' ms' : (ms / 1000).toFixed(1) + ' s'}`;
+      $('s5-found').innerHTML = found.length
+        ? found.map(([a, b, c, d, e]) => `${a}⁵ + ${b}⁵ + ${c}⁵ + ${d}⁵ = ${e}⁵`).join('<br>')
+        : `<span class="none">no solution with e ≤ ${E}. Push the slider past 144.</span>`;
+      running = false; $('s5-run').disabled = false;
+    }
+    raf = requestAnimationFrame(chunk);
+  }
+  return {onLeave(){ cancelAnimationFrame(raf); running = false; $('s5-run').disabled = false; }};
+});
+
+// ------------------------------------------------------------
+// Fermat: test the candidates 64k+1 against F5, one at a time
+// ------------------------------------------------------------
+widget('fermat', () => {
+  const F5 = 4294967297n, K = 10;
+  let k = 0;
+  const box = $('fm-cands');
+  function reset(){
+    k = 0; let h = '';
+    for (let i = 1; i <= K; i++) h += `<span class="cand" id="fm-c${i}">${64 * i + 1}</span>`;
+    box.innerHTML = h; $('fm-log').textContent = 'Nothing tested yet.'; $('fm-next').disabled = false;
+  }
+  function next(){
+    if (k >= K) return;
+    k++;
+    const p = 64 * k + 1, el = $('fm-c' + k);
+    box.querySelectorAll('.cand').forEach(c => c.classList.remove('now'));
+    if (!isPrime(p)){
+      el.classList.add('skip');
+      $('fm-log').innerHTML = `$k = ${k}$: $${p} = ${factor(p).join('\\times')}$ is not prime, so it cannot be a <em>prime</em> factor. Skip it.`;
+    } else {
+      const r = F5 % BigInt(p);
+      el.classList.add(r === 0n ? 'hit' : 'no');
+      if (r === 0n){
+        $('fm-log').innerHTML = `$k = ${k}$: $${p}$ is prime and $F_5 \\bmod ${p} = 0$. <b>Found it:</b> $F_5 = ${p}\\times${(F5 / BigInt(p)).toString()}$. Fermat’s claim is dead.`;
+        $('fm-next').disabled = true;
+      } else {
+        $('fm-log').innerHTML = `$k = ${k}$: $${p}$ is prime, but $F_5 \\bmod ${p} = ${r}$. Not a factor.`;
+      }
+    }
+    el.classList.add('now');
+    typeset($('fm-log'));
+  }
+  $('fm-next').addEventListener('click', next);
+  onReset('fm-next', reset);
+  reset();
+  return {};
+});
+
+// ------------------------------------------------------------
+// Mersenne's list: Lucas–Lehmer in the browser
+// ------------------------------------------------------------
+widget('mersenne', () => {
+  const LIST = [2,3,5,7,13,17,19,31,67,127,257], MISSING = [61,89,107];
+  const FACT = {11:[23n,89n],23:[47n,178481n],29:[233n,1103n,2089n],37:[223n,616318177n],41:[13367n,164511353n],43:[431n,9719n,2099863n],47:[2351n,4513n,13264529n],53:[6361n,69431n,20394401n],59:[179951n,3203431780337n],67:[193707721n,761838257287n],71:[228479n,48544121n,212885833n],73:[439n,2298041n,9361973132609n],79:[2687n,202029703n,1113491139767n],83:[167n,57912614113275649087721n],97:[11447n,13842607235828485645766393n],101:[7432339208719n,341117531003194129n],103:[2550183799n,3976656429941438590393n],109:[745988807n,870035986098720987332873n],113:[3391n,23279n,65993n,1868569n,1066818132868207n],131:[263n,10350794431055162386718619237468234569n],137:[32032215596496435569n,5439042183600204290159n],139:[5625767248687n,123876132205208335762278423601n],149:[86656268566282183151n,8235109336690846723986161n],151:[18121n,55871n,165799n,2332951n,7289088383388253664437433n],163:[150287n,704161n,110211473n,27669118297n,36230454570129675721n],173:[730753n,1505447n,70084436712553223n,155285743288572277679887n],179:[359n,1433n,1489459109360039866456940197095433721664951999121n],181:[43441n,1164193n,7648337n,7923871097285295625344647665764672671n],193:[13821503n,61654440233248340616559n,14732265321145317331353282383n],197:[7487n,26828803997912886929710867041891989490486893845712448833n],199:[164504919713n,4884164093883941177660049098586324302977543600799n],211:[15193n,60272956433838849161n,3593875704495823757388199894268773153439n],223:[18287n,196687n,1466449n,2916841n,1469495262398780123809n,596242599987116128415063n],227:[26986333437777017n,7992177738205979626491506950867720953545660121688631n],229:[1504073n,20492753n,59833457464970183n,467795120187583723534280000348743236593n],233:[1399n,135607n,622577n,116868129879077600270344856324766260085066532853492178431n],239:[479n,1913n,5737n,176383n,134000609n,7110008717824458123105014279253754096863768062879n],241:[22000409n,160619474372352289412737508720216839225805656328990879953332340439n],251:[503n,54217n,178230287214063289511n,61676882198695257501367n,12070396178249893039969681n],257:[535006138814359n,1155685395246619182673033n,374550598501810936581776630096313181393n]};
+  const grp = n => n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202f');
+  const show = n => { const t = n.toString(); return t.length <= 24 ? grp(n) : t.slice(0, 10) + '…' + t.slice(-6) + ` (${t.length} digits)`; };
+  function lucasLehmer(p){ if (p === 2) return true; const M = (1n << BigInt(p)) - 1n; let s = 4n; for (let i = 0; i < p - 2; i++) s = (s * s - 2n) % M; return s === 0n; }
+  function test(p){
+    p = +p; const M = (1n << BigInt(p)) - 1n, prime = lucasLehmer(p), onList = LIST.includes(p);
+    let verdict = prime ? `<b style="color:var(--s4)">prime</b>` : `<b>composite</b>`;
+    if (!prime && FACT[p]) verdict += ` = ${FACT[p].map(grp).join(' × ')}`;
+    let note = '';
+    if (onList && !prime) note = ' Mersenne put it on the list. He was wrong.';
+    if (!onList && prime) note = ' Mersenne left it off the list. He was wrong.';
+    if (onList && prime) note = ' Mersenne was right about this one.';
+    if (p === 67) note += ' Lucas knew it was composite in 1876; the factors took Cole three years of Sundays.';
+    $('ms-out').innerHTML = `$2^{${p}}-1$ = ${show(M)} is ${verdict}.${note}`;
+    typeset($('ms-out'));
+  }
+  const mk = (id, ps, wrong) => { $(id).innerHTML = ps.map(p => `<button class="chip" data-value="${p}">p = ${p}</button>`).join(''); chips(id, v => { document.querySelectorAll('#ms-list .chip,#ms-missing .chip').forEach(c => c.classList.toggle('active', +c.dataset.value === +v)); test(v); }); };
+  { const part = document.querySelector('.steps.in-card > .collapse');
+    if (part) new MutationObserver(() => window.dispatchEvent(new Event('resize'))).observe(part, {attributes:true, attributeFilter:['class']}); }
+  mk('ms-list', LIST, p => p === 67 || p === 257);
+  mk('ms-missing', MISSING, () => true);
+  document.querySelectorAll('#ms-list .chip,#ms-missing .chip').forEach(c => c.classList.remove('active'));
+  onReset('ms-out', () => { document.querySelectorAll('#ms-list .chip,#ms-missing .chip').forEach(c => c.classList.remove('active')); $('ms-out').textContent = 'Nothing tested yet.'; });
+  return {};
+});
+
+// ------------------------------------------------------------
+// Graeco-Latin squares of small order
+// ------------------------------------------------------------
+widget('latin', () => {
+  const colors = ['#9B2242', '#043672', '#2e7d6b', '#B18D5B', '#9c6bd0', '#d3702a', '#3a9d5d'];
+  const letters = 'ABCDEFG';
+  const four = {
+    L:[[0,1,2,3],[1,0,3,2],[2,3,0,1],[3,2,1,0]],
+    G:[[0,1,2,3],[2,3,0,1],[3,2,1,0],[1,0,3,2]]
+  };
+  function show(n){
+    n = +n; const g = $('gl-grid'); g.style.gridTemplateColumns = `repeat(${n},1fr)`;
+    let h = '', note = '';
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++){
+      if (n === 6){ h += '<div class="q">?</div>'; continue; }
+      const lat = n === 4 ? four.L[i][j] : (i + j) % n;
+      const gre = n === 4 ? four.G[i][j] : (i + 2 * j) % n;
+      h += `<div style="background:${colors[lat]}">${letters[gre]}</div>`;
+    }
+    g.innerHTML = h;
+    if (n === 6) note = '<b>No arrangement exists.</b> Tarry checked every case by hand in 1901. Euler was right about 6, and wrong about every other 4k + 2.';
+    else if (n === 4) note = 'Order 4: a Greek–Latin square built from two orthogonal Latin squares (the Klein four-group).';
+    else note = `Order ${n}: row $i$, column $j$ gets regiment $(i+j) \\bmod ${n}$ and rank $(i+2j) \\bmod ${n}$. Each colour and each letter appears once per row and column, and every colour–letter pair appears exactly once.`;
+    $('gl-note').innerHTML = note; typeset($('gl-note'));
+  }
+  chips('gl-chips', show);
+  show(5);
+  return {};
+});
+
+// ------------------------------------------------------------
+// de Polignac and 127
+// ------------------------------------------------------------
+widget('polignac', () => {
+  const N = 127, pows = [1, 2, 4, 8, 16, 32, 64];
+  let k = 0;
+  function show(){
+    $('pg-table').innerHTML = pows.map((p, i) => {
+      const r = N - p, f = factor(r);
+      return `<tr class="${i < k ? '' : 'pending'}"><td>${N} − ${p}</td><td>= ${r}</td><td class="bad">= ${f.join(' × ')}</td><td class="bad">not prime</td></tr>`;
+    }).join('');
+    const done = k === pows.length;
+    $('pg-next').disabled = done; $('pg-next').textContent = done ? 'Nothing left. 127 breaks the claim.' : 'Subtract the next power of two';
+    $('pg-grid').hidden = !done; $('pg-note').hidden = !done;
+    if (done && !$('pg-grid').innerHTML){
+      let h = '';
+      for (let n = 3; n < 400; n += 2){
+        let ok = false; for (let p = 1; p < n; p *= 2) if (isPrime(n - p)){ ok = true; break; }
+        h += `<div class="${ok ? '' : 'fail'}">${n}</div>`;
+      }
+      $('pg-grid').innerHTML = h;
+    }
+    window.dispatchEvent(new Event('resize'));
+  }
+  $('pg-next').addEventListener('click', () => { if (k < pows.length){ k++; show(); } });
+  onReset('pg-next', () => { k = 0; show(); });
+  show();
+  return {};
+});
+
+// ------------------------------------------------------------
+// Survival chart
+// ------------------------------------------------------------
+widget('survival', () => {
+  const rows = [['Fermat numbers (1640 → 1732)', 92],
+                ['36 officers (1782 → 1959)', 177], ['Euler powers (1769 → 1966)', 197], ['Mersenne’s list (1644 → 1876)', 232], ['Nicomachus (about 100 → the 1400s)', 1350]];
+  const el = $('sv-bars');
+  function draw(){
+    el.innerHTML = rows.map(([nm, y], i) => `<div class="nm">${nm}</div><div class="bar ${y > 150 ? 'top' : ''}" style="width:${100 * y / 1350}%;animation-delay:${i * 90}ms"></div><div class="yrs">${y >= 1000 ? "about " + y : y} years</div>`).join('');
+  }
+  return {draw, onEnter: draw};
+});
+
+// ------------------------------------------------------------
+// Two-minute timer
+// ------------------------------------------------------------
+widget('timer', () => {
+  let left = 120, tick = 0;
+  const show = () => { $('tm-clock').textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); };
+  function stop(){ clearInterval(tick); tick = 0; $('tm-start').textContent = left === 120 ? 'Start' : 'Resume'; }
+  function start(){
+    if (tick){ stop(); $('tm-start').textContent = 'Resume'; return; }
+    $('tm-clock').classList.remove('done'); $('tm-start').textContent = 'Pause';
+    tick = setInterval(() => { left--; show(); if (left <= 0){ stop(); $('tm-clock').classList.add('done'); $('tm-start').textContent = 'Time!'; } }, 1000);
+  }
+  $('tm-start').addEventListener('click', start);
+  onReset('tm-start', () => { stop(); left = 120; show(); $('tm-clock').classList.remove('done'); $('tm-start').textContent = 'Start'; });
+  show();
+  return {onLeave: stop};
+});
+
+// ------------------------------------------------------------
+// The reveal: three small checkers
+// ------------------------------------------------------------
+widget('reveal', () => {
+  function mersenne(p){
+    p = +p; const m = 2 ** p - 1, f = factor(m);
+    $('rv-p-out').innerHTML = `2<sup>${p}</sup> − 1 = <b>${fmt(m, 0)}</b> ${f.length === 1 ? '&nbsp;is prime' : '&nbsp;= <b>' + f.join(' × ') + '</b>, composite'}`;
+  }
+  chips('rv-p', mersenne); mersenne(11);
+  let h = '';
+  for (let n = 0; n <= 45; n++){ const v = n * n + n + 41; h += `<div class="${isPrime(v) ? '' : 'comp'}" title="n = ${n}">${v}</div>`; }
+  $('rv-strip').innerHTML = h;
+  const hits = [];
+  for (let n = 4; n <= 2000; n++) if (!isPrime(n) && modpow(2n, BigInt(n), BigInt(n)) === 2n) hits.push(n);
+  $('rv-pseudo').innerHTML = `Composite $n$ below 2000 that pass the test: <b>${hits.join(', ')}</b> (these are the base-2 pseudoprimes).`;
+  typeset($('rv-pseudo'));
+  return {};
+});
+
+// ------------------------------------------------------------
+// Collatz
+// ------------------------------------------------------------
+widget('collatz', () => {
+  const plot = new Plot('co-canvas', {xlabel:'step', ylabel:'value'});
+  bind('co-n', draw);
+  function draw(){
+    const n0 = val('co-n'); $('co-n-v').textContent = n0;
+    let x = n0; const t = [x];
+    while (x !== 1 && t.length < 2000){ x = x % 2 === 0 ? x / 2 : 3 * x + 1; t.push(x); }
+    const peak = Math.max(...t);
+    $('co-steps').textContent = t.length - 1; $('co-peak').textContent = fmt(peak, 0);
+    plot.set({xmin:0, xmax:Math.max(10, t.length - 1), ymin:0, ymax:peak * 1.1});
+    plot.begin();
+    plot.line(t.map((v, i) => [i, v]), {color:plot.colors.s[0], width:1.6});
+    plot.points(t.map((v, i) => [i, v]), {color:plot.colors.s[1], r:2.4});
+  }
+  return {draw};
+});
+
+// ------------------------------------------------------------
+// Closing: the typewriter
+// ------------------------------------------------------------
+widget('thanks', () => {
+  const root = $('tw');
+  const lines = Array.from(root.querySelectorAll('[data-type]'));
+  const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // every character in its own span, laid out from the start so nothing jumps while typing
+  lines.forEach(line => {
+    const text = line.textContent; line.textContent = ''; line._chars = [];
+    text.split(' ').forEach((word, wi, all) => {
+      const w = document.createElement('span'); w.className = 'tw-w';
+      for (const ch of word){
+        const c = document.createElement('span'); c.className = 'tw-c'; c.textContent = ch;
+        c.style.top = ((Math.random() - .5) * .045).toFixed(3) + 'em';     // a slightly uneven strike
+        c.style.opacity = (.8 + Math.random() * .2).toFixed(2);            // and uneven ink
+        w.appendChild(c); line._chars.push(c);
+      }
+      line.appendChild(w);
+      if (wi < all.length - 1){ const sp = document.createElement('span'); sp.className = 'tw-c'; sp.textContent = ' '; line.appendChild(sp); line._chars.push(sp); }
+    });
+  });
+  const caret = document.createElement('span'); caret.className = 'tw-caret'; caret.setAttribute('aria-hidden', 'true');
+  let run = 0;
+  const wait = (ms, id) => new Promise(r => setTimeout(() => r(id === run), ms));
+  function clear(){
+    root.classList.add('typing'); root.classList.remove('fed', 'stamped', 'signed');
+    lines.forEach(l => l._chars.forEach(c => c.classList.remove('on')));
+    caret.remove();
+  }
+  function finish(){
+    root.classList.remove('typing', 'fed', 'stamped', 'signed');
+    lines.forEach(l => l._chars.forEach(c => c.classList.add('on')));
+    caret.remove();
+  }
+  async function type(line, fast, slow, id){
+    for (const c of line._chars){
+      c.classList.add('on'); c.after(caret);
+      const pause = /[.,:?]/.test(c.textContent) ? slow * 3 : fast + Math.random() * (slow - fast);
+      if (!(await wait(pause, id))) return false;
+    }
+    return true;
+  }
+  async function play(){
+    const id = ++run; clear();
+    if (!(await wait(250, id))) return;
+    root.classList.add('fed');
+    if (!(await wait(1050, id))) return;
+    if (!(await type(lines[0], 55, 120, id))) return;
+    if (!(await wait(700, id))) return;
+    if (!(await type(lines[1], 35, 80, id))) return;
+    if (!(await wait(500, id))) return;
+    caret.remove(); root.classList.add('stamped');
+    if (!(await wait(1100, id))) return;
+    if (!(await type(lines[2], 35, 80, id))) return;
+    if (!(await wait(300, id))) return;
+    root.classList.add('signed');
+  }
+  return {onEnter(){ if (reduce) finish(); else play(); }, onLeave(){ run++; }};
+});
+</script>
+</body>
+</html>
